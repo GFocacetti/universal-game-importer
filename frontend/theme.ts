@@ -258,6 +258,7 @@ div.ugi-launcher-warn { margin-top: 4px; font-size: 13px; }
 .ugi-ob-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .ugi-guide { padding-inline-start: 22px; }
 .ugi-guide li { margin-bottom: 14px; }
+.ugi-guide a.ugi-guide-site { color: var(--ugi-accent); text-decoration: underline; cursor: pointer; }
 .ugi-guide img { display: block; max-width: 100%; margin-top: 8px; border-radius: 6px; border: 1px solid var(--ugi-panel-border); }
 .ugi-dialog p.ugi-guide-note { font-size: 13px; }
 .ugi-dots { display: flex; gap: 6px; }

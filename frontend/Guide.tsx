@@ -9,13 +9,27 @@ export const EPIC_LOGIN = 'https://www.epicgames.com/id/login?redirectUrl=' +
 
 export type GuideId = 'sgdb' | 'rawg' | 'xbl' | 'epic';
 
-// Where each key or code is made, and how many steps it takes there
-const GUIDES: Record<GuideId, { site: string; url: string; steps: number }> = {
-	sgdb: { site: 'SteamGridDB', url: 'https://www.steamgriddb.com/profile/preferences/api', steps: 5 },
-	rawg: { site: 'RAWG', url: 'https://rawg.io/apidocs', steps: 4 },
-	xbl: { site: 'OpenXBL', url: 'https://xbl.io', steps: 3 },
+// Where each key or code is made, and how many steps it takes there. link: the address the first step
+// names (the same in every language), shown as a link to that page
+const GUIDES: Record<GuideId, { site: string; url: string; steps: number; link?: { text: string; url: string } }> = {
+	sgdb: { site: 'SteamGridDB', url: 'https://www.steamgriddb.com/profile/preferences/api', steps: 5, link: { text: 'steamgriddb.com', url: 'https://www.steamgriddb.com' } },
+	rawg: { site: 'RAWG', url: 'https://rawg.io/apidocs', steps: 4, link: { text: 'rawg.io/apidocs', url: 'https://rawg.io/apidocs' } },
+	xbl: { site: 'OpenXBL', url: 'https://xbl.io', steps: 3, link: { text: 'xbl.io', url: 'https://xbl.io' } },
 	epic: { site: 'Epic Games', url: EPIC_LOGIN, steps: 2 },
 };
+
+// A step's text with the site's address in it made clickable
+function withLink(text: string, link?: { text: string; url: string }) {
+	const at = link ? text.indexOf(link.text) : -1;
+	if (!link || at < 0) return text;
+	return (
+		<>
+			{text.slice(0, at)}
+			<a className="ugi-guide-site" onClick={() => openUrl(link.url)}>{link.text}</a>
+			{text.slice(at + link.text.length)}
+		</>
+	);
+}
 
 // The steps on a site, each with a picture of that page (the part to click framed in blue), and a
 // button that opens the site
@@ -28,7 +42,7 @@ export function GuideSteps({ id }: { id: GuideId }) {
 					const image = guideImages[`${id}-${i + 1}`];
 					return (
 						<li key={i}>
-							{t(`guide.${id}.${i + 1}` as any)}
+							{withLink(t(`guide.${id}.${i + 1}` as any), i === 0 ? guide.link : undefined)}
 							{image && <img src={image} alt="" />}
 						</li>
 					);
