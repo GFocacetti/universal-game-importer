@@ -54,8 +54,15 @@ function ugi_save_state(json)
     return true
 end
 
+-- "Redline 0.9.3" or "Millennium v3.6.3": Redline also answers millennium.version(), with the Millennium version it is
+-- compatible with, so only redline_version (which Millennium lacks) tells them apart
+local function host()
+    if millennium.redline_version then return "Redline " .. tostring(millennium.redline_version()) end
+    return "Millennium " .. tostring(millennium.version())
+end
+
 local function on_load()
-    logger:info("UGI backend loading, Millennium " .. tostring(millennium.version()))
+    logger:info("UGI backend loading, " .. host())
     -- Ready first: nothing slow may run before this, or Steam's startup waits for it
     millennium.ready()
     launchers.prepare_all()
