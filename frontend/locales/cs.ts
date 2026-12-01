@@ -96,6 +96,7 @@ const cs: Strings = {
 	'apikey.save': "Uložit a stáhnout obrázky",
 	'common.cancel': "Zrušit",
 	'common.close': "Zavřít",
+	'common.loading': "Načítání…",
 	'games.empty': "Zatím žádné importované hry. Klikněte na „Hledat“ a UGI najde hry ve vašich launcherech.",
 	'games.all': "Vše",
 	'games.search': "Hledat podle názvu",

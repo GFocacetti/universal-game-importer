@@ -96,6 +96,7 @@ const da: Strings = {
 	'apikey.save': "Gem og hent billederne",
 	'common.cancel': "Annuller",
 	'common.close': "Luk",
+	'common.loading': "Indlæser…",
 	'games.empty': "Ingen importerede spil endnu. Tryk på \"Søg nu\" for at lede efter spil i dine launchere.",
 	'games.all': "Alle",
 	'games.search': "Søg efter navn",

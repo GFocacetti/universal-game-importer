@@ -96,6 +96,7 @@ const sv: Strings = {
 	'apikey.save': "Spara och hämta bilderna",
 	'common.cancel': "Avbryt",
 	'common.close': "Stäng",
+	'common.loading': "Läser in…",
 	'games.empty': "Inga importerade spel ännu. Tryck på ”Sök nu” för att leta efter spel i dina startprogram.",
 	'games.all': "Alla",
 	'games.search': "Sök efter namn",

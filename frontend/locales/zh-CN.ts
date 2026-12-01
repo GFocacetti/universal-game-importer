@@ -96,6 +96,7 @@ const zhCN: Strings = {
 	'apikey.save': "保存并下载图片",
 	'common.cancel': "取消",
 	'common.close': "关闭",
+	'common.loading': "正在加载…",
 	'games.empty': "还没有导入的游戏。点击“立即搜索”，在你的启动器中查找游戏。",
 	'games.all': "全部",
 	'games.search': "按名称搜索",

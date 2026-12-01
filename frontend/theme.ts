@@ -185,6 +185,14 @@ export const UGI_CSS = `
 .ugi-thumbs.logo, .ugi-thumbs.icon { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .ugi-thumb { width: 100%; border-radius: var(--ugi-radius); cursor: pointer; background: var(--ugi-panel); border: 2px solid transparent; object-fit: contain; }
 .ugi-thumbs.grid .ugi-thumb { aspect-ratio: 2/3; object-fit: cover; }
+/* A thumbnail still loading keeps the shape of its kind, so the placeholder shows */
+.ugi-thumbs.wide .ugi-thumb.ugi-img-wait { aspect-ratio: 920/430; }
+.ugi-thumbs.hero .ugi-thumb.ugi-img-wait { aspect-ratio: 96/31; }
+.ugi-thumbs.logo .ugi-thumb.ugi-img-wait { aspect-ratio: 16/9; }
+.ugi-thumbs.icon .ugi-thumb.ugi-img-wait { aspect-ratio: 1; }
+.ugi-pick-loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--ugi-muted); }
+.ugi-pick-loading .ugi-spinner { margin: 0 0 8px; }
+.ugi-pick-loading + .ugi-thumbs { display: none; }
 .ugi-thumb:hover { border-color: var(--ugi-accent); }
 .ugi-link { background: none; border: 0; color: var(--ugi-muted); cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
 .ugi-check { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin-bottom: 4px; font-size: 14px; background: var(--ugi-panel); border-radius: var(--ugi-radius); cursor: pointer; }
@@ -273,6 +281,14 @@ div.ugi-launcher-warn { margin-top: 4px; font-size: 13px; }
 .ugi-warn-box { width: 440px; max-width: calc(100% - 32px); padding: 22px; background: var(--ugi-bg); border: 1px solid var(--ugi-panel-border); border-top: 3px solid var(--ugi-warn); border-radius: var(--ugi-radius); }
 .ugi-spinner { width: 34px; height: 34px; border: 3px solid var(--ugi-side-on); border-top-color: var(--ugi-accent); border-radius: 50%; animation: ugi-spin 1s linear infinite; margin: 24px auto; }
 @keyframes ugi-spin { to { transform: rotate(360deg); } }
+.ugi-content { position: relative; }
+.ugi-page-loading { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--ugi-muted); }
+.ugi-section-wait { visibility: hidden; }
+.ugi-page-loading .ugi-spinner { margin: 0 0 8px; }
+img.ugi-img-wait { background: linear-gradient(100deg, var(--ugi-side-on) 30%, rgba(255,255,255,.10) 50%, var(--ugi-side-on) 70%); background-size: 300% 100%; animation: ugi-shimmer 1.4s ease-in-out infinite; }
+img.ugi-img-in { animation: ugi-fade .25s ease-out; }
+@keyframes ugi-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes ugi-fade { from { opacity: 0; } to { opacity: 1; } }
 .ugi-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
 .ugi-summary div { padding: 14px; text-align: center; background: var(--ugi-panel); border: 1px solid var(--ugi-panel-border); border-radius: var(--ugi-radius); color: var(--ugi-muted); font-size: 13px; }
 .ugi-summary strong { display: block; font-size: 26px; color: var(--ugi-head); }

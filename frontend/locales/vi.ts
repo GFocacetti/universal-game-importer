@@ -96,6 +96,7 @@ const vi: Strings = {
 	'apikey.save': "Lưu và tải hình ảnh",
 	'common.cancel': "Hủy",
 	'common.close': "Đóng",
+	'common.loading': "Đang tải…",
 	'games.empty': "Chưa có trò chơi nào được nhập. Nhấn \"Tìm ngay\" để tìm trò chơi trong các trình khởi chạy của bạn.",
 	'games.all': "Tất cả",
 	'games.search': "Tìm theo tên",

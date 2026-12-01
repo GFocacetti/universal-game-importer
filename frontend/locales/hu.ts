@@ -96,6 +96,7 @@ const hu: Strings = {
 	'apikey.save': "Mentés és képek letöltése",
 	'common.cancel': "Mégse",
 	'common.close': "Bezárás",
+	'common.loading': "Betöltés…",
 	'games.empty': "Még nincs importált játék. Kattints a „Keresés most” gombra, hogy játékokat keress az indítóidban.",
 	'games.all': "Összes",
 	'games.search': "Keresés név szerint",

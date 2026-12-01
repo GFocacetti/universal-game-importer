@@ -126,6 +126,7 @@ const en = {
 	'apikey.save': 'Save and download the images',
 	'common.cancel': 'Cancel',
 	'common.close': 'Close',
+	'common.loading': "Loading…",
 	'games.empty': 'No imported games yet. Press "Scan now" to look for games in your launchers.',
 	'games.all': 'All',
 	'games.search': 'Search by name',

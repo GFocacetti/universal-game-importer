@@ -96,6 +96,7 @@ const tr: Strings = {
 	'apikey.save': "Kaydet ve görselleri indir",
 	'common.cancel': "İptal",
 	'common.close': "Kapat",
+	'common.loading': "Yükleniyor…",
 	'games.empty': "Henüz içe aktarılmış oyun yok. Başlatıcılarındaki oyunları aramak için \"Şimdi tara\"ya bas.",
 	'games.all': "Tümü",
 	'games.search': "Ada göre ara",

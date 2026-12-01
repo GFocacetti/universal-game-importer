@@ -1,4 +1,5 @@
 import React from 'react';
+import { Img } from 'Img';
 import guideImages from 'guideImages';
 import { t } from 'i18n';
 import { openUrl } from 'steamApps';
@@ -43,7 +44,7 @@ export function GuideSteps({ id }: { id: GuideId }) {
 					return (
 						<li key={i}>
 							{withLink(t(`guide.${id}.${i + 1}` as any), i === 0 ? guide.link : undefined)}
-							{image && <img src={image} alt="" />}
+							{image && <Img src={image} alt="" />}
 						</li>
 					);
 				})}

@@ -96,6 +96,7 @@ const id: Strings = {
 	'apikey.save': "Simpan dan unduh gambar",
 	'common.cancel': "Batal",
 	'common.close': "Tutup",
+	'common.loading': "Memuat…",
 	'games.empty': "Belum ada game yang diimpor. Tekan \"Cari sekarang\" untuk mencari game di peluncur Anda.",
 	'games.all': "Semua",
 	'games.search': "Cari berdasarkan nama",

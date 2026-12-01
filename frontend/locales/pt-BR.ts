@@ -96,6 +96,7 @@ const ptBR: Strings = {
 	'apikey.save': "Salvar e baixar as imagens",
 	'common.cancel': "Cancelar",
 	'common.close': "Fechar",
+	'common.loading': "Carregando…",
 	'games.empty': "Ainda não há jogos importados. Clique em \"Procurar agora\" para procurar jogos nos seus launchers.",
 	'games.all': "Todos",
 	'games.search': "Buscar por nome",

@@ -96,6 +96,7 @@ const zhTW: Strings = {
 	'apikey.save': "儲存並下載圖片",
 	'common.cancel': "取消",
 	'common.close': "關閉",
+	'common.loading': "正在載入…",
 	'games.empty': "還沒有匯入的遊戲。按下「立即搜尋」，在你的啟動器中尋找遊戲。",
 	'games.all': "全部",
 	'games.search': "依名稱搜尋",

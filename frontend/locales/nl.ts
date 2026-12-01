@@ -96,6 +96,7 @@ const nl: Strings = {
 	'apikey.save': "Opslaan en afbeeldingen downloaden",
 	'common.cancel': "Annuleren",
 	'common.close': "Sluiten",
+	'common.loading': "Laden…",
 	'games.empty': "Nog geen geïmporteerde games. Klik op \"Nu zoeken\" om games in je launchers te zoeken.",
 	'games.all': "Alle",
 	'games.search': "Zoeken op naam",

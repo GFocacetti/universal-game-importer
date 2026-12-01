@@ -1,5 +1,5 @@
 import { Focusable } from '@steambrew/client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { loadState, saveState } from 'backend';
 import { relativeTime, t, textDir } from 'i18n';
 import { themeStyle, UGI_CSS } from 'theme';
@@ -120,6 +120,41 @@ export default function UgiPage() {
 		}
 	};
 
+	// Each time the page or a section opens, a spinner stays in front until the section's pictures have
+	// arrived (4 seconds at most), so that it never looks empty while loading
+	const sectionRef = useRef<HTMLDivElement>(null);
+	const [ready, setReady] = useState(false);
+	const loaded = !!state;
+	// Before the browser paints, so the new section never shows half empty for a moment
+	useLayoutEffect(() => {
+		if (!loaded) return;
+		setReady(false);
+		let done = false;
+		const finish = () => {
+			if (!done) {
+				done = true;
+				setReady(true);
+			}
+		};
+		const timer = setTimeout(finish, 4000);
+		// One frame later the section has put its pictures in the page
+		const frame = requestAnimationFrame(() => {
+			const waiting = [...(sectionRef.current?.querySelectorAll('img') ?? [])].filter((img) => !img.complete);
+			let left = waiting.length;
+			if (!left) return finish();
+			for (const img of waiting) {
+				const one = () => --left <= 0 && finish();
+				img.addEventListener('load', one, { once: true });
+				img.addEventListener('error', one, { once: true });
+			}
+		});
+		return () => {
+			done = true;
+			clearTimeout(timer);
+			cancelAnimationFrame(frame);
+		};
+	}, [loaded, section]);
+
 	const reload = () => loadState().then(setState);
 	useEffect(() => {
 		// First install: the setup opens inside this page
@@ -183,6 +218,13 @@ export default function UgiPage() {
 					</div>
 				)}
 				<div className="ugi-content">
+					{!ready && (
+						<div className="ugi-page-loading">
+							<div className="ugi-spinner" />
+							<span>{t('common.loading')}</span>
+						</div>
+					)}
+					<div ref={sectionRef} className={ready ? undefined : 'ugi-section-wait'}>
 					{state && section === 'games' && <GamesSection state={state} onChanged={reload} />}
 					{state && section === 'launchers' && <LaunchersSection state={state} onChanged={reload} />}
 					{state && section === 'collections' && <CollectionsSection state={state} onChanged={reload} />}
@@ -195,6 +237,7 @@ export default function UgiPage() {
 							onRedoSetup={() => setSetup(true)}
 						/>
 					)}
+					</div>
 				</div>
 				{/* Credits: a fixed bar under every section */}
 				<footer className="ugi-credit">

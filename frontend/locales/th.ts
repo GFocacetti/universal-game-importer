@@ -96,6 +96,7 @@ const th: Strings = {
 	'apikey.save': "บันทึกและดาวน์โหลดรูปภาพ",
 	'common.cancel': "ยกเลิก",
 	'common.close': "ปิด",
+	'common.loading': "กำลังโหลด…",
 	'games.empty': "ยังไม่มีเกมที่นำเข้า กด \"ค้นหาตอนนี้\" เพื่อหาเกมในตัวเปิดเกมของคุณ",
 	'games.all': "ทั้งหมด",
 	'games.search': "ค้นหาตามชื่อ",

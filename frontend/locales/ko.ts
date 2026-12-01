@@ -96,6 +96,7 @@ const ko: Strings = {
 	'apikey.save': "저장하고 이미지 내려받기",
 	'common.cancel': "취소",
 	'common.close': "닫기",
+	'common.loading': "불러오는 중…",
 	'games.empty': "아직 가져온 게임이 없습니다. \"지금 검색\"을 눌러 런처에서 게임을 찾으세요.",
 	'games.all': "전체",
 	'games.search': "이름으로 검색",

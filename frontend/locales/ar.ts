@@ -96,6 +96,7 @@ const ar: Strings = {
 	'apikey.save': "حفظ وتنزيل الصور",
 	'common.cancel': "إلغاء",
 	'common.close': "إغلاق",
+	'common.loading': "جارٍ التحميل…",
 	'games.empty': "لا توجد ألعاب مستوردة بعد. اضغط «ابحث الآن» للبحث عن الألعاب في مشغّلاتك.",
 	'games.all': "الكل",
 	'games.search': "البحث بالاسم",

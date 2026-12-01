@@ -1,5 +1,6 @@
 import { toaster } from '@steambrew/client';
 import React, { useEffect, useState } from 'react';
+import { Img } from 'Img';
 import { createRoot } from 'react-dom/client';
 import { loadState, saveState } from 'backend';
 import { t, textDir } from 'i18n';
@@ -39,6 +40,8 @@ export function useGallery(appid: number, onChanged?: () => void) {
 	const [gameId, setGameId] = useState<number | null>(null);
 	const [status, setStatus] = useState('');
 	const [busy, setBusy] = useState(false);
+	// The lists are coming from SteamGridDB: a spinner where the pictures go
+	const [loading, setLoading] = useState(true);
 	const [version, setVersion] = useState(0);
 	const changed = () => {
 		setVersion((v) => v + 1);
@@ -60,6 +63,7 @@ export function useGallery(appid: number, onChanged?: () => void) {
 	// Loads the lists for all five types (their counts are shown)
 	const loadAll = async (s: UgiState, anim: boolean) => {
 		setStatus(t('gallery.loading'));
+		setLoading(true);
 		try {
 			const id = await gameIdFor(s, appid);
 			setGameId(id);
@@ -74,6 +78,8 @@ export function useGallery(appid: number, onChanged?: () => void) {
 			setStatus('');
 		} catch (err) {
 			setStatus(String(err).includes('API key') ? t('gallery.keyError') : t('gallery.error'));
+		} finally {
+			setLoading(false);
 		}
 	};
 
@@ -139,7 +145,7 @@ export function useGallery(appid: number, onChanged?: () => void) {
 		loadState().then(setState);
 	};
 
-	return { appid, state, type, setType, animated, setAnimated, images, gameId, status, busy, version, filter, setFilter, apply, reset, autoPick, clearCache, openWebsite, reload };
+	return { appid, state, type, setType, animated, setAnimated, images, gameId, status, busy, loading, version, filter, setFilter, apply, reset, autoPick, clearCache, openWebsite, reload };
 }
 
 export type GalleryModel = ReturnType<typeof useGallery>;
@@ -200,16 +206,22 @@ export function GalleryPicker({ g, top }: { g: GalleryModel; top?: React.ReactNo
 					</select>
 				</div>
 			</details>
+			{g.loading && (
+				<div className="ugi-pick-loading">
+					<div className="ugi-spinner" />
+					<span>{t('gallery.loading')}</span>
+				</div>
+			)}
 			<div className={`ugi-thumbs ${current.kind}`}>
-				{list.map((image) =>
+				{!g.loading && list.map((image) =>
 					// Animated images come with a video preview
 					/\.(webm|mp4)(\?|$)/i.test(image.thumb) ? (
 						<video key={image.id} className="ugi-thumb" src={image.thumb} autoPlay loop muted playsInline onClick={() => !g.busy && g.apply(image)} />
 					) : (
-						<img key={image.id} className="ugi-thumb" src={image.thumb} onClick={() => !g.busy && g.apply(image)} />
+						<Img key={image.id} className="ugi-thumb" src={image.thumb} onClick={() => !g.busy && g.apply(image)} />
 					),
 				)}
-				{!list.length && !g.status && <p className="ugi-muted">{t('gallery.empty')}</p>}
+				{!g.loading && !list.length && !g.status && <p className="ugi-muted">{t('gallery.empty')}</p>}
 			</div>
 		</div>
 	);

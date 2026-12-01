@@ -96,6 +96,7 @@ const pl: Strings = {
 	'apikey.save': "Zapisz i pobierz obrazy",
 	'common.cancel': "Anuluj",
 	'common.close': "Zamknij",
+	'common.loading': "Wczytywanie…",
 	'games.empty': "Nie ma jeszcze zaimportowanych gier. Kliknij „Szukaj teraz”, aby poszukać gier w swoich launcherach.",
 	'games.all': "Wszystkie",
 	'games.search': "Szukaj po nazwie",

@@ -1,6 +1,7 @@
 // The window where a cover frame is chosen: for a launcher (Launchers section) or for one game (its
 // Images tab). See frames.ts.
 import React, { useEffect, useState } from 'react';
+import { Img } from 'Img';
 import { importedKeyFor, loadState, saveState } from 'backend';
 import { t } from 'i18n';
 import { backdrop } from 'backdrop';
@@ -53,7 +54,7 @@ function Choices({ load, kind, title, chosen, none, onChoose }: { load: { key: s
 						{none}
 					</div>
 				)}
-				{list?.map((x) => <img key={x.url} className={`ugi-thumb ugi-frame-tpl${active === x.url ? ' on' : ''}`} src={x.thumb} onClick={() => onChoose(x.url)} />)}
+				{list?.map((x) => <Img key={x.url} className={`ugi-thumb ugi-frame-tpl${active === x.url ? ' on' : ''}`} src={x.thumb} onClick={() => onChoose(x.url)} />)}
 			</div>
 			{!list && !error && <p className="ugi-muted">{t('frame.loading')}</p>}
 			{error && <p className="ugi-muted">{error}</p>}

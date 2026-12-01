@@ -96,6 +96,7 @@ const ro: Strings = {
 	'apikey.save': "Salvează și descarcă imaginile",
 	'common.cancel': "Anulează",
 	'common.close': "Închide",
+	'common.loading': "Se încarcă…",
 	'games.empty': "Încă nu ai jocuri importate. Apasă „Caută acum” ca să cauți jocuri în lansatoarele tale.",
 	'games.all': "Toate",
 	'games.search': "Caută după nume",

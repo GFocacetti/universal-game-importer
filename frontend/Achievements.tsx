@@ -3,6 +3,7 @@
 // list opens in a window
 import { callable, toaster } from '@steambrew/client';
 import React, { useEffect, useRef, useState } from 'react';
+import { Img } from 'Img';
 import { createRoot } from 'react-dom/client';
 import { importedKeyFor, loadState, unquote } from 'backend';
 import { backdrop } from 'backdrop';
@@ -190,7 +191,7 @@ function notify(item: Achievement, game: string) {
 		title: item.name,
 		body: item.description ?? '',
 		subtext: t('ach.toast', { game }),
-		logo: item.image ? <img src={item.image} style={{ width: 48, height: 48, borderRadius: 3 }} /> : undefined,
+		logo: item.image ? <Img src={item.image} style={{ width: 48, height: 48, borderRadius: 3 }} /> : undefined,
 		duration: 6000,
 	});
 }
@@ -267,7 +268,7 @@ function Item({ item }: { item: Achievement }) {
 	return (
 		<Pressable block ring onPress={hidden ? () => setRevealed(true) : undefined}>
 		<div data-ugi-pad className={`ugi-ach-item${item.unlocked ? '' : ' locked'}${hidden ? ' hidden' : ''}`} onClick={hidden ? () => setRevealed(true) : undefined}>
-			{image && !hidden ? <img src={image} /> : <div className="ugi-ach-blank" />}
+			{image && !hidden ? <Img src={image} /> : <div className="ugi-ach-blank" />}
 			<div className="ugi-ach-text">
 				<b>{hidden ? t('ach.secret') : item.name}</b>
 				<span>{hidden ? t('ach.reveal') : item.description}</span>
@@ -368,7 +369,7 @@ function Thumb({ item }: { item: Achievement }) {
 	const secret = item.secret && !item.unlocked;
 	const title = secret ? t('ach.secret') : `${item.name}${item.description ? `\n${item.description}` : ''}`;
 	const className = item.unlocked ? '' : secret ? 'locked secret' : 'locked';
-	return <img className={className} src={item.unlocked ? item.image : item.image_locked ?? item.image} title={title} />;
+	return <Img className={className} src={item.unlocked ? item.image : item.image_locked ?? item.image} title={title} />;
 }
 
 // ready: the launcher is read only once the page's information is there; until then, the saved ones

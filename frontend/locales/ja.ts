@@ -96,6 +96,7 @@ const ja: Strings = {
 	'apikey.save': "保存して画像をダウンロード",
 	'common.cancel': "キャンセル",
 	'common.close': "閉じる",
+	'common.loading': "読み込み中…",
 	'games.empty': "インポートしたゲームはまだありません。「今すぐ検索」を押して、ランチャーのゲームを探してください。",
 	'games.all': "すべて",
 	'games.search': "名前で検索",

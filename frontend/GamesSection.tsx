@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Img } from 'Img';
 import { SteamImage } from 'SteamImage';
 import { GalleryActions, GalleryOptions, GalleryPicker, IMAGE_TYPES, useGallery } from 'Gallery';
 import { loadState, saveState } from 'backend';
@@ -286,7 +287,7 @@ function ProfileTab({ row, onImages }: { row: Row; onImages: () => void }) {
 						profile.info,
 						(c) => profile.info?.source === c.source && profile.info.id === c.id,
 						chooseInfo,
-						(c) => (c.image ? <img src={c.image} /> : <b />),
+						(c) => (c.image ? <Img src={c.image} /> : <b />),
 						(c) => (c.source === 'steam' ? 'Steam' : `RAWG${c.platforms ? ` · ${c.platforms}` : ''}`),
 					)}
 					{!keys.rawg && <p className="ugi-muted">{t('profile.noRawg')}</p>}

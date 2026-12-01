@@ -96,6 +96,7 @@ const es: Strings = {
 	'apikey.save': "Guardar y descargar las imágenes",
 	'common.cancel': "Cancelar",
 	'common.close': "Cerrar",
+	'common.loading': "Cargando…",
 	'games.empty': "Aún no hay juegos importados. Pulsa \"Buscar ahora\" para buscar juegos en tus launchers.",
 	'games.all': "Todos",
 	'games.search': "Buscar por nombre",

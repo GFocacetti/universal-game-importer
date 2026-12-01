@@ -3,6 +3,7 @@
 import { Navigation } from '@steambrew/client';
 import Hls from 'hls.js';
 import React, { useEffect, useRef, useState } from 'react';
+import { Img } from 'Img';
 import { createPortal } from 'react-dom';
 import { createRoot, Root } from 'react-dom/client';
 import { AchievementsBlock } from 'Achievements';
@@ -158,12 +159,12 @@ type Media = { thumb: string; full?: string; video?: Video };
 function MediaView({ item, onZoom }: { item: Media; onZoom?: () => void }) {
 	const [failed, setFailed] = useState(false);
 	useEffect(() => setFailed(false), [item]);
-	if (!item.video) return <img src={item.full} onClick={onZoom} />;
+	if (!item.video) return <Img src={item.full} onClick={onZoom} />;
 	const video = item.video;
 	if (video.hls && !failed) return <Trailer key={video.hls} video={video} onFail={() => setFailed(true)} />;
 	return (
 		<>
-			<img src={video.thumb} />
+			<Img src={video.thumb} />
 			{video.page && (
 				<Pressable block onPress={() => openUrl(video.page!)}>
 					<div className="ugi-play" onClick={() => openUrl(video.page!)}>
@@ -224,7 +225,7 @@ function Player({ media }: { media: Media[] }) {
 					{media.map((m, i) => (
 						<Pressable key={m.thumb + i} onPress={() => setIndex(i)} onFocus={() => setIndex(i)}>
 							<div className={`ugi-thumb${i === index ? ' on' : ''}`} onClick={() => setIndex(i)}>
-								<img src={m.thumb} />
+								<Img src={m.thumb} />
 								{m.video && <PlayIcon />}
 							</div>
 						</Pressable>
@@ -255,7 +256,7 @@ function FirstImage({ urls, className }: { urls: string[]; className: string }) 
 	const [index, setIndex] = useState(0);
 	useEffect(() => setIndex(0), [urls.join('|')]);
 	if (index >= urls.length) return null;
-	return <img className={className} src={urls[index]} onError={() => setIndex(index + 1)} />;
+	return <Img className={className} src={urls[index]} onError={() => setIndex(index + 1)} />;
 }
 
 // Steam's wording for a review score, from the share of positive reviews and their number
@@ -283,7 +284,7 @@ function SidePanels({ info }: { info: GameInfo }) {
 					{info.features.map((f) => (
 						<Pressable key={f.name} block onPress={f.url ? () => openUrl(f.url!) : undefined}>
 							<div className={`ugi-feature${f.url ? ' link' : ''}`} onClick={f.url ? () => openUrl(f.url!) : undefined}>
-								<span>{f.icon ? <img src={f.icon} /> : <i />}</span>
+								<span>{f.icon ? <Img src={f.icon} /> : <i />}</span>
 								{f.name}
 							</div>
 						</Pressable>

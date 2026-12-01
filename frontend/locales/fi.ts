@@ -96,6 +96,7 @@ const fi: Strings = {
 	'apikey.save': "Tallenna ja lataa kuvat",
 	'common.cancel': "Peruuta",
 	'common.close': "Sulje",
+	'common.loading': "Ladataan…",
 	'games.empty': "Tuotuja pelejä ei vielä ole. Paina ”Hae nyt” etsiäksesi pelejä käynnistimistäsi.",
 	'games.all': "Kaikki",
 	'games.search': "Hae nimellä",

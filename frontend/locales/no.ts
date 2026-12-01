@@ -96,6 +96,7 @@ const no: Strings = {
 	'apikey.save': "Lagre og last ned bildene",
 	'common.cancel': "Avbryt",
 	'common.close': "Lukk",
+	'common.loading': "Laster inn…",
 	'games.empty': "Ingen importerte spill ennå. Trykk på «Søk nå» for å lete etter spill i startprogrammene dine.",
 	'games.all': "Alle",
 	'games.search': "Søk etter navn",

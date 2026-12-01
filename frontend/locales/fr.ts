@@ -96,6 +96,7 @@ const fr: Strings = {
 	'apikey.save': "Enregistrer et télécharger les images",
 	'common.cancel': "Annuler",
 	'common.close': "Fermer",
+	'common.loading': "Chargement…",
 	'games.empty': "Aucun jeu importé pour l'instant. Cliquez sur « Rechercher » pour chercher des jeux dans vos lanceurs.",
 	'games.all': "Tous",
 	'games.search': "Rechercher par nom",
