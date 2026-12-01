@@ -9,8 +9,9 @@ function M.data_dir()
     if not fs.exists(dir) then
         fs.create_directories(dir)
     end
-    -- Clean Windows path (no "..", consistent separators): it ends up in Steam's shortcut settings
+    -- Clean path (no ".."; on Windows, consistent separators): it ends up in Steam's shortcut settings
     local clean = fs.canonical(dir) or dir
+    if require("platform").linux then return clean end
     return (clean:gsub("/", "\\"))
 end
 

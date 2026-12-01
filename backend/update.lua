@@ -7,12 +7,15 @@ local http = require("http")
 local fs = require("fs")
 local utils = require("utils")
 local paths = require("paths")
+local platform = require("platform")
 
 local REPO = "GFocacetti/universal-game-importer"
 
 local function plugin_dir()
     local dir = fs.join(utils.get_backend_path(), "..")
-    return ((fs.canonical(dir) or dir):gsub("/", "\\"))
+    local clean = fs.canonical(dir) or dir
+    if platform.linux then return clean end
+    return (clean:gsub("/", "\\"))
 end
 
 local function installed_version()
@@ -71,23 +74,38 @@ function ugi_update_install()
     local zip = fs.join(work, "ugi.zip")
     local unpacked = fs.join(work, "unpacked")
     local system = utils.getenv("SystemRoot") or [[C:\Windows]]
-    utils.exec(string.format('cmd /c rmdir /s /q "%s"', work))
-    fs.create_directories(unpacked)
+    local linux = platform.linux and require("linux.update")
+    local function remove_work()
+        if linux then linux.remove(work) else utils.exec(string.format('cmd /c rmdir /s /q "%s"', work)) end
+    end
 
-    utils.exec(string.format('%s\\System32\\curl.exe -s -L --max-time 120 -o "%s" "%s"', system, zip, release.zip))
-    utils.exec(string.format('%s\\System32\\tar.exe -x -f "%s" -C "%s"', system, zip, unpacked))
+    if linux then
+        linux.fetch(release.zip, work, zip, unpacked)
+    else
+        utils.exec(string.format('cmd /c rmdir /s /q "%s"', work))
+        fs.create_directories(unpacked)
+
+        utils.exec(string.format('%s\\System32\\curl.exe -s -L --max-time 120 -o "%s" "%s"', system, zip, release.zip))
+        utils.exec(string.format('%s\\System32\\tar.exe -x -f "%s" -C "%s"', system, zip, unpacked))
+    end
     -- The zip holds one folder, universal-game-importer
     local source = fs.join(unpacked, "universal-game-importer")
-    local manifest = utils.read_file(fs.join(source, "plugin.json")) or ""
+    local manifest = fs.exists(fs.join(source, "plugin.json")) and utils.read_file(fs.join(source, "plugin.json")) or ""
     if not fs.exists(fs.join(source, "backend", "main.lua")) or manifest:match('"version"%s*:%s*"([%d%.]+)"') ~= release.version then
         logger:error("update: the downloaded release looks incomplete")
-        utils.exec(string.format('cmd /c rmdir /s /q "%s"', work))
+        remove_work()
         return ""
     end
 
-    -- robocopy: exit codes below 8 mean success
-    local _, code = utils.exec(string.format('cmd /c robocopy "%s" "%s" /E /NFL /NDL /NJH /NJS /NP', source, plugin_dir()))
-    utils.exec(string.format('cmd /c rmdir /s /q "%s"', work))
+    local code
+    if linux then
+        code = linux.copy(source, plugin_dir())
+    else
+        -- robocopy: exit codes below 8 mean success
+        local _
+        _, code = utils.exec(string.format('cmd /c robocopy "%s" "%s" /E /NFL /NDL /NJH /NJS /NP', source, plugin_dir()))
+    end
+    remove_work()
     if installed_version() ~= release.version then
         logger:error("update: copying the new files failed (" .. tostring(code) .. ")")
         return ""

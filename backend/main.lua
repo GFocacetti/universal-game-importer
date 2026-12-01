@@ -3,6 +3,7 @@ local millennium = require("millennium")
 local cjson = require("json")
 local launchers = require("launchers.registry")
 local state = require("state")
+local platform = require("platform")
 require("images") -- registers the ugi_sgdb_* / ugi_download* / ugi_missing_images calls
 require("info") -- registers the ugi_http_get / ugi_epic_namespace / ugi_info_* calls
 require("backup") -- registers the ugi_backup_* / ugi_cleanup / ugi_custom_* / ugi_open_folder / ugi_shortcuts / ugi_pick_game calls
@@ -33,7 +34,12 @@ function ugi_missing_files(a_paths)
     if ok and type(paths) == "table" then
         for _, path in ipairs(paths) do
             path = tostring(path)
-            local drive = path:match("^%a:\\") or path:match("^\\\\[^\\]+\\[^\\]+\\")
+            local drive
+            if platform.linux then
+                drive = require("linux.files").volume_root(path)
+            else
+                drive = path:match("^%a:\\") or path:match("^\\\\[^\\]+\\[^\\]+\\")
+            end
             if drive and fs.exists(drive) and not fs.exists(path) then missing[#missing + 1] = path end
         end
     end
@@ -62,7 +68,7 @@ local function host()
 end
 
 local function on_load()
-    logger:info("UGI backend loading, " .. host())
+    logger:info("UGI backend loading, " .. host() .. ", " .. platform.os)
     -- Ready first: nothing slow may run before this, or Steam's startup waits for it
     millennium.ready()
     launchers.prepare_all()

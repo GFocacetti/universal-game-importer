@@ -6,6 +6,7 @@ import { fillMissing } from 'sgdb';
 import { prefetchInfo } from 'gameInfo';
 import { finishImages, startImages } from 'imagesProgress';
 import { nameSteamCopies, shortcutName } from 'steamCopies';
+import { folderOf, pathSeparator } from 'platform';
 
 // Steam client store of all library apps (global in Steam's UI context)
 declare const appStore: { GetAppOverviewByAppID(appid: number): unknown };
@@ -36,8 +37,6 @@ export function shortcutExists(appid: number): boolean {
 // launcher starts outside what Steam follows, and the game no longer stays "running" while it is open
 export const usesLaunchHelper = (options: string | undefined) => !!options?.includes('ugi_launch.ps1') && options.includes('-WaitDir');
 export const withOverlay = (options: string, overlay?: boolean) => (overlay === false && usesLaunchHelper(options) ? `${options} -Detached` : options);
-
-const folderOf = (path: string) => path.slice(0, path.lastIndexOf('\\'));
 
 // An argument for the launch helper's command line, quoted like the backend does (see common.lua)
 const helperQuote = (value: string) => '"' + value.replace(/(\\*)"/g, (_, bs: string) => bs + bs + '\\"').replace(/(\\+)$/, '$1$1') + '"';
@@ -114,8 +113,9 @@ const simplify = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 // A shortcut added by hand for the same game: its program is in the game's folder, or it has the same name
 function findManual(game: Game, shortcuts: SteamShortcut[]): SteamShortcut | undefined {
-	const folder = unquotePath(game.start_dir).replace(/\\+$/, '').toLowerCase();
-	const inFolder = (s: SteamShortcut) => folder.length > 3 && unquotePath(s.exe).toLowerCase().startsWith(folder + '\\');
+	const sep = pathSeparator();
+	const folder = unquotePath(game.start_dir).replace(sep === '/' ? /\/+$/ : /\\+$/, '').toLowerCase();
+	const inFolder = (s: SteamShortcut) => folder.length > 3 && unquotePath(s.exe).toLowerCase().startsWith(folder + sep);
 	return shortcuts.find(inFolder) ?? shortcuts.find((s) => simplify(s.name) === simplify(game.name));
 }
 
@@ -248,7 +248,7 @@ export async function applySync(plan: SyncPlan, chosen: Set<string>): Promise<{ 
 // information fetched the same way. Its id is "manual:<appid>", the key game information already
 // uses for shortcuts added by hand.
 export async function addManualGame(exe: string, name: string): Promise<number> {
-	const game: Game = { id: '', launcher: 'manual', name, exe, start_dir: exe.slice(0, exe.lastIndexOf('\\')), launch_options: '' };
+	const game: Game = { id: '', launcher: 'manual', name, exe, start_dir: folderOf(exe), launch_options: '' };
 	const appid = await addShortcut(game);
 	const state = await loadState();
 	const id = `manual:${appid}`;

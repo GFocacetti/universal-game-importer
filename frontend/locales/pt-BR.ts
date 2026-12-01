@@ -222,6 +222,7 @@ const ptBR: Strings = {
 	'review.apply': "Aplicar mudanças",
 	'review.importing': "Importando…",
 	'launchers.empty': "Clique em \"Procurar agora\" para procurar launchers neste PC.",
+	'launchers.linux': "No Linux, a importação de jogos de outros launchers ainda não é suportada: por enquanto você pode adicionar seus jogos manualmente com \"{add}\".",
 	'launchers.installed': "Instalado",
 	'launchers.found': "{n} encontrados",
 	'launchers.foundOne': "1 encontrado",

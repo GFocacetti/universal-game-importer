@@ -222,6 +222,7 @@ const no: Strings = {
 	'review.apply': "Bruk endringene",
 	'review.importing': "Importerer…",
 	'launchers.empty': "Trykk på «Søk nå» for å lete etter startprogrammer på denne PC-en.",
+	'launchers.linux': "På Linux støttes ikke import av spill fra andre startprogrammer ennå: foreløpig kan du legge til spillene dine manuelt med «{add}».",
 	'launchers.installed': "Installert",
 	'launchers.found': "{n} funnet",
 	'launchers.foundOne': "1 funnet",

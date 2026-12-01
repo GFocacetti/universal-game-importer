@@ -1,5 +1,6 @@
 local logger = require("logger")
 local common = require("launchers.common")
+local platform = require("platform")
 
 -- Every launcher module exposes: id, name, os ("windows" / "linux"), discover() and optionally prepare()
 local M = {
@@ -16,12 +17,8 @@ local M = {
     },
 }
 
-local function current_os()
-    return package.config:sub(1, 1) == "\\" and "windows" or "linux"
-end
-
 function M.available()
-    local os_name = current_os()
+    local os_name = platform.os
     local out = {}
     for _, launcher in ipairs(M.list) do
         if launcher.os == os_name then
@@ -32,9 +29,12 @@ function M.available()
 end
 
 function M.prepare_all()
-    local ok, err = pcall(common.prepare)
-    if not ok then
-        logger:error("prepare common failed: " .. tostring(err))
+    -- The launch helper is a PowerShell script: Windows only
+    if platform.windows then
+        local ok, err = pcall(common.prepare)
+        if not ok then
+            logger:error("prepare common failed: " .. tostring(err))
+        end
     end
     for _, launcher in ipairs(M.available()) do
         if launcher.prepare then

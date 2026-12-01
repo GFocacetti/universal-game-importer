@@ -222,6 +222,7 @@ const pl: Strings = {
 	'review.apply': "Zastosuj zmiany",
 	'review.importing': "Importowanie…",
 	'launchers.empty': "Kliknij „Szukaj teraz”, aby poszukać launcherów na tym PC.",
+	'launchers.linux': "W Linuksie import gier z innych launcherów nie jest jeszcze obsługiwany: na razie możesz dodawać gry ręcznie przyciskiem „{add}”.",
 	'launchers.installed': "Zainstalowany",
 	'launchers.found': "znalezione: {n}",
 	'launchers.foundOne': "znaleziono 1",

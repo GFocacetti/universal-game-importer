@@ -3,6 +3,7 @@
 local cjson = require("json")
 local logger = require("logger")
 local common = require("launchers.common")
+local platform = require("platform")
 
 local GOG_SCRIPT = [==[
 $ErrorActionPreference = 'Stop'
@@ -75,7 +76,9 @@ local function with_sqlite(script)
     return script:gsub("__SQLITE__", function() return common.SQLITE_READER end)
 end
 
+-- GOG Galaxy's and the Xbox app's databases are read through PowerShell: Windows only
 local function local_items(script)
+    if platform.linux then return {} end
     local ok, items = pcall(common.run_powershell_json, "achievements", script)
     if not ok then
         logger:error("achievements: " .. tostring(items))
@@ -130,8 +133,14 @@ local function web(request)
     f:write(table.concat(lines, "\n"), "\n")
     f:close()
 
-    local system = utils.getenv("SystemRoot") or [[C:\Windows]]
-    local output, exit = utils.exec(string.format('%s\\System32\\curl.exe -K "%s"', system, config))
+    local output, exit
+    if platform.linux then
+        local shell = require("linux.shell")
+        output, exit = shell.run("curl -K " .. shell.quote(config))
+    else
+        local system = utils.getenv("SystemRoot") or [[C:\Windows]]
+        output, exit = utils.exec(string.format('%s\\System32\\curl.exe -K "%s"', system, config))
+    end
     local status = tonumber((output or ""):match("(%d%d%d)%s*$")) or 0
     if status == 0 then
         -- No HTTP answer: say what curl did, so the cause shows in the log

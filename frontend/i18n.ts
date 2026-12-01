@@ -28,6 +28,7 @@ import zhCN from 'locales/zh-CN';
 import zhTW from 'locales/zh-TW';
 import id from 'locales/id';
 import vi from 'locales/vi';
+import { onLinux } from 'platform';
 import th from 'locales/th';
 import ar from 'locales/ar';
 
@@ -252,6 +253,7 @@ const en = {
 	'review.apply': "Apply changes",
 	'review.importing': "Importing…",
 	'launchers.empty': "Press \"Scan now\" to look for launchers on this PC.",
+	'launchers.linux': "On Linux, importing games from other launchers isn't supported yet: for now you can add your games by hand with \"{add}\".",
 	'launchers.installed': "Installed",
 	'launchers.found': "{n} found",
 	'launchers.foundOne': "1 found",
@@ -556,6 +558,8 @@ export function relativeTime(iso: string): string {
 export function t(key: keyof Strings, params: Record<string, string | number> = {}): string {
 	const one = `${key}#one` as keyof Strings;
 	const strings = current.strings;
-	const text = Number(params.n) === 1 && one in strings ? strings[one] : strings[key];
+	let text = Number(params.n) === 1 && one in strings ? strings[one] : strings[key];
+	// The backup folder's path ("Documents\UGI backup") with Linux's separator there
+	if (onLinux()) text = text.replace(/\\UGI backup/g, '/UGI backup');
 	return text.replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? ''));
 }

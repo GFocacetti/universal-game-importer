@@ -17,6 +17,7 @@ import { backdrop } from 'backdrop';
 import { bigPicture } from 'location';
 import { steamCopy } from 'steamCopies';
 import { useGameFrame } from 'FrameWindow';
+import { onLinux } from 'platform';
 
 type Row = ImportedEntry & { id: string };
 
@@ -508,7 +509,8 @@ export default function GamesSection({ state, onChanged }: { state: UgiState; on
 	const visible = rows.filter((r) => (filter === 'all' || r.launcher === filter) && r.name.toLowerCase().includes(search.toLowerCase()));
 	const missingOf = (r: Row) => missing[String(r.appid)] ?? [];
 
-	if (!rows.length) return <p className="ugi-muted">{t('games.empty')}</p>;
+	// Linux: the scan finds no launcher yet, games are added by hand
+	if (!rows.length) return <p className="ugi-muted">{onLinux() ? t('launchers.linux', { add: t('header.add') }) : t('games.empty')}</p>;
 
 	return (
 		<>

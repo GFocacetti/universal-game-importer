@@ -11,6 +11,7 @@ import { FrameWindow, frameLabel } from 'FrameWindow';
 import { reframeAll } from 'frames';
 import { FrameChoice } from 'types';
 import { EPIC_LOGIN } from 'Guide';
+import { onLinux } from 'platform';
 
 declare const appStore: { GetAppOverviewByAppID(appid: number): { display_name?: string } | undefined };
 declare const collectionStore: {
@@ -36,6 +37,8 @@ export function LaunchersSection({ state, onChanged }: { state: UgiState; onChan
 	const [paths, setPaths] = useState<Record<string, string>>({});
 	// The launcher whose cover frame is being chosen
 	const [framing, setFraming] = useState<string | null>(null);
+	// Linux: no launcher can be read yet (a list brought by a backup from Windows is not shown)
+	if (onLinux()) return <p className="ugi-muted">{t('launchers.linux', { add: t('header.add') })}</p>;
 	if (!launchers.length) return <p className="ugi-muted">{t('launchers.empty')}</p>;
 
 	const setEnabled = (id: string, on: boolean) =>

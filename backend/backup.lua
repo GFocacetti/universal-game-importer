@@ -7,6 +7,7 @@ local logger = require("logger")
 local millennium = require("millennium")
 local common = require("launchers.common")
 local paths = require("paths")
+local platform = require("platform")
 
 -- Custom artwork names in Steam's grid folder: grid, wide grid, hero, logo (+ position), icon
 local SUFFIXES = { "p", "", "_hero", "_logo", "_icon" }
@@ -22,6 +23,7 @@ end
 -- written (moved to OneDrive, or protected by Windows' controlled folder access or an antivirus).
 -- Tried by PowerShell, the program that writes the backups. Returns the folder and every existing one.
 local function backup_dirs()
+    if platform.linux then return require("linux.files").backup_dirs() end
     local found = common.run_powershell_json("documents", [[
 $dirs = @((Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'UGI backup'), (Join-Path $env:USERPROFILE 'UGI backup'))
 $usable = $null
@@ -119,7 +121,10 @@ function ugi_job_cancel(a_name)
     utils.write_file(job_stop(name), "stop")
     local pid_path = job_pid(name)
     local pid = fs.exists(pid_path) and tonumber(((utils.read_file(pid_path) or ""):gsub("%D", ""))) or nil
-    if pid then
+    if pid and platform.linux then
+        local running = require("linux.jobs").kill(pid)
+        note(name .. " cancelled, process " .. pid .. (running and " still running" or " ended"))
+    elseif pid then
         local out = common.run_powershell_json("job_cancel", string.format(
             "Stop-Process -Id %d -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 500; ConvertTo-Json @([bool](Get-Process -Id %d -ErrorAction SilentlyContinue))",
             pid, pid))
@@ -171,6 +176,24 @@ function ugi_backup_export(a_state, b_appids)
         -- The covers kept without their frame (frames.lua)
         local frames = fs.join(paths.data_dir(), "frames")
         JOB_LEFTOVERS.backup = { dir, partial }
+        if platform.linux then
+            local jobs = require("linux.jobs")
+            local q = jobs.quote
+            jobs.start(paths.data_dir(), "backup", table.concat({
+                "  DIR=" .. q(dir),
+                "  mkdir -p \"$DIR/grid\"",
+                #files > 0 and ("  for f in " .. jobs.words(files) .. "; do check_stop; cp -f -- \"$f\" \"$DIR/grid/\"; done") or "",
+                "  if [ -d " .. q(icons) .. " ]; then cp -R -- " .. q(icons) .. " \"$DIR/icons\"; fi",
+                "  if [ -d " .. q(frames) .. " ]; then cp -R -- " .. q(frames) .. " \"$DIR/frames\"; fi",
+                "  rm -f " .. q(partial),
+                "  zip_dir \"$DIR\" " .. q(partial),
+                "  check_stop",
+                "  mv -f " .. q(partial) .. " " .. q(zip),
+                "  rm -rf \"$DIR\"",
+            }, "\n"), "  rm -f " .. q(partial) .. "\n  rm -rf " .. q(dir))
+            logger:info("backup started: " .. zip .. " (" .. #files .. " artwork files)")
+            return { path = zip, files = #files }
+        end
         start_job("backup", table.concat({
             "  $dir = " .. ps_quote(dir),
             "  $grid = Join-Path $dir 'grid'",
@@ -219,6 +242,7 @@ end
 function ugi_backup_delete(a_zip)
     local zip = tostring(a_zip)
     if not zip:lower():match("%.zip$") or not fs.exists(zip) then return false end
+    if platform.linux then return require("linux.files").trash(zip) end
     common.run_powershell_json("backup_delete", string.format(
         "Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile(%s, 'OnlyErrorDialogs', 'SendToRecycleBin'); ConvertTo-Json @('ok')",
         ps_quote(zip)))
@@ -252,7 +276,9 @@ function ugi_dialog_result(a_name)
     local raw = (utils.read_file(out) or ""):gsub("^\239\187\191", ""):gsub("^%s+", ""):gsub("%s+$", "")
     fs.remove(out)
     local value = raw
-    if name == "backup" then
+    if platform.linux then
+        value = require("linux.dialogs").answer(name, raw)
+    elseif name == "backup" then
         local ok, list = pcall(cjson.decode, raw)
         value = ok and type(list) == "table" and tostring(list[1] or "") or ""
     elseif name == "game" then
@@ -266,6 +292,7 @@ function ugi_backup_pick()
     local dir = paths.data_dir()
     local script = fs.join(dir, "backup_pick.ps1")
     local out = dialog_out("backup")
+    if platform.linux then return require("linux.dialogs").start("backup", out, backup_dir()) end
     utils.write_file(script, string.format([[
 Add-Type -AssemblyName System.Windows.Forms
 # An invisible window always on top, in the middle of the screen: the dialog opens over it, in
@@ -290,6 +317,7 @@ function ugi_pick_game()
     local dir = paths.data_dir()
     local script = fs.join(dir, "game_pick.ps1")
     local out = dialog_out("game")
+    if platform.linux then return require("linux.dialogs").start("game", out) end
     utils.write_file(script, string.format([[
 Add-Type -AssemblyName System.Windows.Forms
 # An invisible window always on top, in the middle of the screen: the dialog opens over it, in
@@ -325,6 +353,7 @@ function ugi_pick_folder()
     local dir = paths.data_dir()
     local script = fs.join(dir, "folder_pick.ps1")
     local out = dialog_out("folder")
+    if platform.linux then return require("linux.dialogs").start("folder", out) end
     utils.write_file(script, string.format([[
 Add-Type -AssemblyName System.Windows.Forms
 # An invisible window always on top, in the middle of the screen: the dialog opens over it, in
@@ -344,6 +373,21 @@ end
 -- Starts the "unzip" job for a backup; ugi_backup_state then reads what it holds
 function ugi_backup_open(a_zip)
     local dir = staging("restore")
+    if platform.linux then
+        local jobs = require("linux.jobs")
+        -- Backups made on Windows name their files "grid\123p.png": put back in their folders
+        jobs.start(paths.data_dir(), "unzip", table.concat({
+            "  DIR=" .. jobs.quote(dir),
+            "  unzip_to " .. jobs.quote(a_zip) .. " \"$DIR\"",
+            "  for f in \"$DIR\"/*\\\\*; do",
+            "    [ -f \"$f\" ] || continue",
+            "    rel=$(printf '%s' \"${f#\"$DIR\"/}\" | tr '\\\\' '/')",
+            "    mkdir -p \"$DIR/$(dirname \"$rel\")\"",
+            "    mv -f \"$f\" \"$DIR/$rel\"",
+            "  done",
+        }, "\n"))
+        return true
+    end
     start_job("unzip", "  Add-Type -AssemblyName System.IO.Compression.FileSystem\n  [IO.Compression.ZipFile]::ExtractToDirectory("
         .. ps_quote(a_zip) .. ", " .. ps_quote(dir) .. ")")
     return true
@@ -413,6 +457,17 @@ function ugi_backup_restore(a_appids, b_steam)
             if old then copy(entry.path, fs.join(frames_dir, tostring(map[old] or old) .. rest)) end
         end
 
+        if platform.linux then
+            local jobs = require("linux.jobs")
+            local lines = {}
+            for i = 1, #sources do
+                lines[#lines + 1] = "  cp -f -- " .. jobs.quote(sources[i]) .. " " .. jobs.quote(targets[i])
+            end
+            lines[#lines + 1] = "  rm -rf " .. jobs.quote(dir)
+            jobs.start(paths.data_dir(), "restore", table.concat(lines, "\n"))
+            note("restore: " .. count .. " pictures, " .. #sources .. " copies started")
+            return { files = count, icons = icons }
+        end
         start_job("restore", table.concat({
             "  $from = " .. ps_list(sources),
             "  $to = " .. ps_list(targets),
@@ -499,6 +554,10 @@ end
 
 -- Opens a folder in Explorer
 function ugi_open_folder(a_path)
+    if platform.linux then
+        require("linux.files").open_folder(tostring(a_path))
+        return true
+    end
     utils.exec(string.format('explorer.exe "%s"', tostring(a_path):gsub('"', "")))
     return true
 end

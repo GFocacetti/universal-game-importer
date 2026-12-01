@@ -45,6 +45,8 @@ local namespace_known = {}
 
 local function catalog_namespace(app_name)
     if namespace_known[app_name] then return namespace_known[app_name] end
+    -- The Epic Games Launcher's catalog (and PowerShell to read it): Windows only
+    if require("platform").linux then return "" end
     local catalog = fs.join(epic_data(), "Catalog", "catcache.bin")
     local map_path = fs.join(require("paths").data_dir(), "epic_namespaces.json")
     local quote = function(text) return "'" .. tostring(text):gsub("'", "''") .. "'" end

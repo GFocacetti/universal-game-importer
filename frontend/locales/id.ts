@@ -222,6 +222,7 @@ const id: Strings = {
 	'review.apply': "Terapkan perubahan",
 	'review.importing': "Mengimpor…",
 	'launchers.empty': "Tekan \"Cari sekarang\" untuk mencari peluncur di PC ini.",
+	'launchers.linux': "Di Linux, impor game dari peluncur lain belum didukung: untuk sekarang kamu bisa menambahkan game secara manual dengan \"{add}\".",
 	'launchers.installed': "Terpasang",
 	'launchers.found': "{n} ditemukan",
 	'launchers.foundOne': "1 ditemukan",

@@ -6,6 +6,7 @@ import { t } from 'i18n';
 import ReviewDialog from 'ReviewDialog';
 import { runScan, ScanOutcome } from 'scanner';
 import { LAUNCHER_NAMES } from 'steamApps';
+import { onLinux } from 'platform';
 
 type Step = 'welcome' | 'key' | 'keyWarning' | 'rawg' | 'xbl' | 'epic' | 'collections' | 'shelves' | 'scan' | 'review' | 'done' | 'restored';
 const DOTS: Step[] = ['welcome', 'key', 'rawg', 'xbl', 'epic', 'collections', 'scan', 'done'];
@@ -284,6 +285,7 @@ export default function Onboarding({ onClose }: { onClose: () => void }) {
 							<div><strong>{outcome?.launchers.filter((l) => l.count > 0).length ?? 0}</strong>{t('ob.summaryLaunchers')}</div>
 							<div><strong>{collections ? outcome?.launchers.filter((l) => l.count > 0).length ?? 0 : 0}</strong>{t('ob.summaryCollections')}</div>
 						</div>
+						{onLinux() && <p>{t('launchers.linux', { add: t('header.add') })}</p>}
 						<p>{t('ob.doneWeekly')}</p>
 						<div className="ugi-foot"><button className="ugi-btn primary" onClick={finish}>{t('ob.openLibrary')}</button></div>
 					</>

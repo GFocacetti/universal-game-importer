@@ -222,6 +222,7 @@ const cs: Strings = {
 	'review.apply': "Použít změny",
 	'review.importing': "Importování…",
 	'launchers.empty': "Klikněte na „Hledat“ a UGI najde launchery na tomto PC.",
+	'launchers.linux': "V Linuxu zatím není import her z jiných launcherů podporován: hry si zatím můžete přidat ručně pomocí „{add}“.",
 	'launchers.installed': "Nainstalováno",
 	'launchers.found': "nalezeno: {n}",
 	'launchers.foundOne': "nalezena 1",

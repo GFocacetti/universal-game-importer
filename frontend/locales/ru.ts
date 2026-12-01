@@ -222,6 +222,7 @@ const ru: Strings = {
 	'review.apply': "Применить изменения",
 	'review.importing': "Импорт…",
 	'launchers.empty': "Нажмите «Искать», чтобы найти лаунчеры на этом ПК.",
+	'launchers.linux': "В Linux импорт игр из других лаунчеров пока не поддерживается: сейчас вы можете добавлять игры вручную кнопкой «{add}».",
 	'launchers.installed': "Установлен",
 	'launchers.found': "найдено: {n}",
 	'launchers.foundOne': "найдена 1",

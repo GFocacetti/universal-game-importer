@@ -222,6 +222,7 @@ const de: Strings = {
 	'review.apply': "Änderungen übernehmen",
 	'review.importing': "Wird importiert…",
 	'launchers.empty': "Drück auf \"Jetzt suchen\", um auf diesem PC nach Launchern zu suchen.",
+	'launchers.linux': "Unter Linux wird der Import von Spielen aus anderen Launchern noch nicht unterstützt: Vorerst kannst du deine Spiele mit \"{add}\" von Hand hinzufügen.",
 	'launchers.installed': "Installiert",
 	'launchers.found': "{n} gefunden",
 	'launchers.foundOne': "1 gefunden",

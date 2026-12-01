@@ -37,7 +37,8 @@ function asRecord<T>(value: unknown): Record<string, T> {
 
 export async function scan(options: { enabled?: Record<string, boolean>; paths?: Record<string, string> } = {}): Promise<ScanResult> {
 	const result = parse<ScanResult>(await ugiScan({ a_options: JSON.stringify(options) }), { launchers: [], games: [] });
-	return { launchers: result.launchers ?? [], games: Array.isArray(result.games) ? result.games : [] };
+	// An empty list comes as {} (Lua's empty table): on Linux, where no launcher is read yet
+	return { launchers: Array.isArray(result.launchers) ? result.launchers : [], games: Array.isArray(result.games) ? result.games : [] };
 }
 
 // The state changes only through saveState: read once and kept here, so a page doesn't wait for the
