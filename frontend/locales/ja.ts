@@ -222,7 +222,7 @@ const ja: Strings = {
 	'review.apply': "変更を適用",
 	'review.importing': "インポート中…",
 	'launchers.empty': "「今すぐ検索」を押して、この PC のランチャーを探してください。",
-	'launchers.linux': "Linux では、ほかのランチャーからのゲームのインポートにはまだ対応していません。今のところ「{add}」で手動でゲームを追加できます。",
+	'launchers.linux': "Linux では、今のところ UGI は Heroic でインストールしたゲーム（Epic、GOG、Amazon）をインポートします。ほかのランチャーのゲームは「{add}」で手動で追加できます。",
 	'launchers.installed': "インストール済み",
 	'launchers.found': "{n} 本見つかりました",
 	'launchers.foundOne': "1 本見つかりました",

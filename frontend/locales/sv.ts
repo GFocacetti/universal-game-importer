@@ -222,7 +222,7 @@ const sv: Strings = {
 	'review.apply': "Tillämpa ändringar",
 	'review.importing': "Importerar…",
 	'launchers.empty': "Tryck på ”Sök nu” för att leta efter startprogram på den här datorn.",
-	'launchers.linux': "På Linux stöds ännu inte import av spel från andra startprogram: tills vidare kan du lägga till dina spel för hand med ”{add}”.",
+	'launchers.linux': "På Linux importerar UGI tills vidare spelen som installerats med Heroic (Epic, GOG och Amazon). Spel från andra startprogram kan du lägga till för hand med ”{add}”.",
 	'launchers.installed': "Installerat",
 	'launchers.found': "{n} hittade",
 	'launchers.foundOne': "1 hittat",

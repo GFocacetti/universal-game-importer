@@ -222,7 +222,7 @@ const zhCN: Strings = {
 	'review.apply': "应用更改",
 	'review.importing': "正在导入…",
 	'launchers.empty': "点击“立即搜索”，查找这台电脑上的启动器。",
-	'launchers.linux': "Linux 上暂不支持从其他启动器导入游戏：目前你可以用“{add}”手动添加游戏。",
+	'launchers.linux': "在 Linux 上，UGI 目前导入通过 Heroic 安装的游戏（Epic、GOG 和 Amazon）。其他启动器的游戏可以用“{add}”手动添加。",
 	'launchers.installed': "已安装",
 	'launchers.found': "找到 {n} 个",
 	'launchers.foundOne': "找到 1 个",

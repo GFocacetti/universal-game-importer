@@ -222,7 +222,7 @@ const zhTW: Strings = {
 	'review.apply': "套用變更",
 	'review.importing': "正在匯入…",
 	'launchers.empty': "按下「立即搜尋」，尋找這台電腦上的啟動器。",
-	'launchers.linux': "Linux 上尚不支援從其他啟動器匯入遊戲：目前你可以用「{add}」手動新增遊戲。",
+	'launchers.linux': "在 Linux 上，UGI 目前匯入透過 Heroic 安裝的遊戲（Epic、GOG 和 Amazon）。其他啟動器的遊戲可以用「{add}」手動新增。",
 	'launchers.installed': "已安裝",
 	'launchers.found': "找到 {n} 個",
 	'launchers.foundOne': "找到 1 個",

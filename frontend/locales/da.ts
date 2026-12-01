@@ -222,7 +222,7 @@ const da: Strings = {
 	'review.apply': "Anvend ændringer",
 	'review.importing': "Importerer…",
 	'launchers.empty': "Tryk på \"Søg nu\" for at lede efter launchere på denne pc.",
-	'launchers.linux': "På Linux understøttes import af spil fra andre launchere endnu ikke: indtil videre kan du tilføje dine spil manuelt med \"{add}\".",
+	'launchers.linux': "På Linux importerer UGI indtil videre de spil, der er installeret med Heroic (Epic, GOG og Amazon). Spil fra andre launchere kan tilføjes manuelt med \"{add}\".",
 	'launchers.installed': "Installeret",
 	'launchers.found': "{n} fundet",
 	'launchers.foundOne': "1 fundet",

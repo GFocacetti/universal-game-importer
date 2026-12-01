@@ -222,7 +222,7 @@ const ro: Strings = {
 	'review.apply': "Aplică modificările",
 	'review.importing': "Se importă…",
 	'launchers.empty': "Apasă „Caută acum” ca să cauți lansatoare pe acest PC.",
-	'launchers.linux': "Pe Linux, importul jocurilor din alte lansatoare nu este încă suportat: deocamdată îți poți adăuga jocurile manual cu „{add}”.",
+	'launchers.linux': "Pe Linux, deocamdată UGI importă jocurile instalate cu Heroic (Epic, GOG și Amazon). Jocurile din alte lansatoare le poți adăuga manual cu „{add}”.",
 	'launchers.installed': "Instalat",
 	'launchers.found': "găsite: {n}",
 	'launchers.foundOne': "1 găsit",

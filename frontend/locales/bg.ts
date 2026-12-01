@@ -222,7 +222,7 @@ const bg: Strings = {
 	'review.apply': "Прилагане на промените",
 	'review.importing': "Импортиране…",
 	'launchers.empty': "Натиснете „Търсене“, за да потърсите лаунчери на този компютър.",
-	'launchers.linux': "В Linux вносът на игри от други лаунчери още не се поддържа: засега можете да добавяте игрите си ръчно с „{add}“.",
+	'launchers.linux': "В Linux засега UGI внася игрите, инсталирани с Heroic (Epic, GOG и Amazon). Игрите от други лаунчери можете да добавите ръчно с „{add}“.",
 	'launchers.installed': "Инсталиран",
 	'launchers.found': "намерени: {n}",
 	'launchers.foundOne': "намерена 1",

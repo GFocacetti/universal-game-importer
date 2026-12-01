@@ -57,6 +57,7 @@ export const FRAME_SOURCES: Record<string, { ids: number[]; search?: string; nam
 	ubisoft: { ids: [5270094, 35345], group: 'launcher' },
 	xbox: { ids: [5297303, 5304587], group: 'launcher' },
 	steam: { ids: [5279790], name: 'Steam', group: 'launcher' },
+	heroic: { ids: [], search: 'Heroic Games Launcher', group: 'launcher' },
 	"switch2": { ids: [5476349], name: "Nintendo Switch 2", group: 'nintendo' },
 	"switch": { ids: [5271314], name: "Nintendo Switch", group: 'nintendo' },
 	"wiiu": { ids: [5283561], name: "Wii U", group: 'nintendo' },

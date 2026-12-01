@@ -6,7 +6,7 @@ import { importedKeyFor, loadState, saveState } from 'backend';
 import { t } from 'i18n';
 import { backdrop } from 'backdrop';
 import { collectionFrameInfo, CoverType, FrameGroup, FRAME_SOURCES, hasBadge, iconsFor, reframe, Template, templateSource, templatesFor } from 'frames';
-import { LAUNCHER_NAMES } from 'steamApps';
+import { LAUNCHER_NAMES, launcherHere } from 'steamApps';
 import { FrameChoice, UgiState } from 'types';
 
 type Mode = 'inherit' | FrameChoice['kind'];
@@ -23,7 +23,8 @@ const sourceName = (id: string) => FRAME_SOURCES[id]?.name ?? LAUNCHER_NAMES[id]
 const GROUPS: FrameGroup[] = ['launcher', 'nintendo', 'playstation', 'xbox', 'sega', 'atari', 'other'];
 const groupName = (g: FrameGroup) => (g === 'launcher' ? t('nav.launchers') : g === 'other' ? t('frame.otherPlatforms') : { nintendo: 'Nintendo', playstation: 'PlayStation', xbox: 'Xbox', sega: 'Sega', atari: 'Atari' }[g]);
 const sourcesOf = (g: FrameGroup) => {
-	const ids = Object.keys(FRAME_SOURCES).filter((id) => FRAME_SOURCES[id]!.group === g);
+	// Launchers: Steam and this system's own (Linux and Windows have different ones)
+	const ids = Object.keys(FRAME_SOURCES).filter((id) => FRAME_SOURCES[id]!.group === g && (g !== 'launcher' || id === 'steam' || launcherHere(id)));
 	return g === 'launcher' ? ids.sort((a, b) => sourceName(a).localeCompare(sourceName(b))) : ids;
 };
 

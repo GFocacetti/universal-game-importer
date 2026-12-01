@@ -3,7 +3,7 @@ import { epicAccountName, epicSignIn, epicSignOut, loadState, saveState, unquote
 import { removeCollections, removeLauncherCollection, syncCollections } from 'collections';
 import { LANGUAGES, LanguageChoice, setLanguage, t } from 'i18n';
 import { checkMissing, fillMissing, ImageType, replaceAll, resetImages, StopFlag } from 'sgdb';
-import { isGameOrShortcut, LAUNCHER_NAMES, openUrl } from 'steamApps';
+import { isGameOrShortcut, LAUNCHER_NAMES, launcherHere, openUrl } from 'steamApps';
 import { CancelFlag, exportBackup } from 'maintenance';
 import { UgiState } from 'types';
 import { backdrop } from 'backdrop';
@@ -33,13 +33,14 @@ async function update(change: (s: UgiState) => void | Promise<void>, onChanged: 
 // ---------- Launchers ----------
 
 export function LaunchersSection({ state, onChanged }: { state: UgiState; onChanged: () => void }) {
-	const launchers = state.last_launchers ?? [];
+	// Only this system's launchers (a list brought by a backup from the other system is not shown)
+	const launchers = (state.last_launchers ?? []).filter((l) => launcherHere(l.id));
 	const [paths, setPaths] = useState<Record<string, string>>({});
 	// The launcher whose cover frame is being chosen
 	const [framing, setFraming] = useState<string | null>(null);
-	// Linux: no launcher can be read yet (a list brought by a backup from Windows is not shown)
-	if (onLinux()) return <p className="ugi-muted">{t('launchers.linux', { add: t('header.add') })}</p>;
-	if (!launchers.length) return <p className="ugi-muted">{t('launchers.empty')}</p>;
+	// Linux: which launchers UGI reads there, and how to add the others' games
+	const linuxNote = onLinux() && <p className="ugi-muted">{t('launchers.linux', { add: t('header.add') })}</p>;
+	if (!launchers.length) return <>{linuxNote}<p className="ugi-muted">{t('launchers.empty')}</p></>;
 
 	const setEnabled = (id: string, on: boolean) =>
 		update((s) => {
@@ -144,6 +145,7 @@ export function LaunchersSection({ state, onChanged }: { state: UgiState; onChan
 			})}
 			</div>
 			<p className="ugi-muted">{t('launchers.hint')}</p>
+			{linuxNote}
 			{framing && (
 				<FrameWindow
 					title={LAUNCHER_NAMES[framing] ?? framing}
@@ -457,13 +459,16 @@ export function SettingsSection({ state, onChanged, onRedoSetup }: { state: UgiS
 					<button className="ugi-btn secondary" disabled={rawgKey === null} onClick={() => set({ rawg_key: (rawgKey ?? '').trim() }).then(() => setRawgKey(null))}>{t('settings.save')}</button>
 				</div>
 			</div>
-			<div className="ugi-set">
-				<div><strong>{t('settings.xbl')}</strong><small>{t('settings.xblText')}<SiteLink url="https://xbl.io" /></small></div>
-				<div className="ugi-field">
-					<input type="password" value={xblKey ?? state.settings.xbl_key ?? ''} placeholder={t('apikey.placeholder')} onChange={(e) => setXblKey(e.target.value)} />
-					<button className="ugi-btn secondary" disabled={xblKey === null} onClick={() => set({ xbl_key: (xblKey ?? '').trim() }).then(() => setXblKey(null))}>{t('settings.save')}</button>
+			{/* Xbox achievements: Windows only (the Xbox app) */}
+			{!onLinux() && (
+				<div className="ugi-set">
+					<div><strong>{t('settings.xbl')}</strong><small>{t('settings.xblText')}<SiteLink url="https://xbl.io" /></small></div>
+					<div className="ugi-field">
+						<input type="password" value={xblKey ?? state.settings.xbl_key ?? ''} placeholder={t('apikey.placeholder')} onChange={(e) => setXblKey(e.target.value)} />
+						<button className="ugi-btn secondary" disabled={xblKey === null} onClick={() => set({ xbl_key: (xblKey ?? '').trim() }).then(() => setXblKey(null))}>{t('settings.save')}</button>
+					</div>
 				</div>
-			</div>
+			)}
 			<EpicAccount />
 			<div className="ugi-set">
 				<div><strong>{t('settings.achToasts')}</strong><small>{t('settings.achToastsText')}</small></div>

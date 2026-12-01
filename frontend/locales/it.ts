@@ -222,7 +222,7 @@ const it: Strings = {
 	'review.apply': "Applica le modifiche",
 	'review.importing': "Importo…",
 	'launchers.empty': "Premi \"Cerca ora\" per cercare i launcher su questo PC.",
-	'launchers.linux': "Su Linux l'importazione dei giochi da altri launcher non è ancora supportata: per ora puoi aggiungere i tuoi giochi a mano con \"{add}\".",
+	'launchers.linux': "Su Linux per ora UGI importa i giochi installati con Heroic (Epic, GOG e Amazon). I giochi di altri launcher puoi aggiungerli a mano con \"{add}\".",
 	'launchers.installed': "Installato",
 	'launchers.found': "{n} trovati",
 	'launchers.foundOne': "1 trovato",

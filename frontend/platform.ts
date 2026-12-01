@@ -7,3 +7,6 @@ export const pathSeparator = () => (onLinux() ? '/' : '\\');
 
 // The folder part of a program's path
 export const folderOf = (path: string) => path.slice(0, path.lastIndexOf(pathSeparator()));
+
+// Where Epic's files are: the Epic Games Launcher's folder on Windows, Heroic's on Linux (as set in the Launchers page)
+export const epicFolder = (launchers?: Record<string, { path?: string }>) => (onLinux() ? launchers?.heroic?.path : launchers?.epic?.path) ?? '';

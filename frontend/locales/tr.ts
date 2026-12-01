@@ -222,7 +222,7 @@ const tr: Strings = {
 	'review.apply': "Değişiklikleri uygula",
 	'review.importing': "İçe aktarılıyor…",
 	'launchers.empty': "Bu bilgisayardaki başlatıcıları aramak için \"Şimdi tara\"ya bas.",
-	'launchers.linux': "Linux'ta diğer başlatıcılardan oyun içe aktarma henüz desteklenmiyor: şimdilik oyunlarını \"{add}\" ile elle ekleyebilirsin.",
+	'launchers.linux': "Linux'ta UGI şimdilik Heroic ile kurulan oyunları içe aktarıyor (Epic, GOG ve Amazon). Diğer başlatıcıların oyunlarını \"{add}\" ile elle ekleyebilirsin.",
 	'launchers.installed': "Kurulu",
 	'launchers.found': "{n} bulundu",
 	'launchers.foundOne': "1 bulundu",

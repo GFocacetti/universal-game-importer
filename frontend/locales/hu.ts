@@ -222,7 +222,7 @@ const hu: Strings = {
 	'review.apply': "Változások alkalmazása",
 	'review.importing': "Importálás…",
 	'launchers.empty': "Kattints a „Keresés most” gombra, hogy indítókat keress ezen a gépen.",
-	'launchers.linux': "Linuxon a játékok importálása más indítókból még nem támogatott: egyelőre kézzel adhatod hozzá a játékaidat a „{add}” gombbal.",
+	'launchers.linux': "Linuxon az UGI egyelőre a Heroickal telepített játékokat importálja (Epic, GOG és Amazon). Más indítók játékait kézzel adhatod hozzá a „{add}” gombbal.",
 	'launchers.installed': "Telepítve",
 	'launchers.found': "{n} található",
 	'launchers.foundOne': "1 található",

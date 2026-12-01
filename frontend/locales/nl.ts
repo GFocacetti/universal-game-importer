@@ -222,7 +222,7 @@ const nl: Strings = {
 	'review.apply': "Wijzigingen toepassen",
 	'review.importing': "Importeren…",
 	'launchers.empty': "Klik op \"Nu zoeken\" om launchers op deze pc te zoeken.",
-	'launchers.linux': "Op Linux wordt het importeren van games uit andere launchers nog niet ondersteund: voorlopig kun je je games met de hand toevoegen via \"{add}\".",
+	'launchers.linux': "Op Linux importeert UGI voorlopig de games die met Heroic zijn geïnstalleerd (Epic, GOG en Amazon). Games uit andere launchers kun je met de hand toevoegen via \"{add}\".",
 	'launchers.installed': "Geïnstalleerd",
 	'launchers.found': "{n} gevonden",
 	'launchers.foundOne': "1 gevonden",

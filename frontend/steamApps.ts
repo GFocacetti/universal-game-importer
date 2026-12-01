@@ -1,5 +1,6 @@
 // Helpers around Steam's app store for the UI (shortcuts, image URLs, launching, links)
 import { t } from 'i18n';
+import { onLinux } from 'platform';
 
 type Overview = { appid: number; display_name?: string; app_type?: number };
 declare const appStore: {
@@ -48,7 +49,12 @@ export const LAUNCHER_NAMES: Record<string, string> = {
 	ubisoft: 'Ubisoft Connect',
 	itch: 'itch.io',
 	riot: 'Riot Games',
+	heroic: 'Heroic',
 };
+
+// The launchers UGI reads on Linux; all the others are Windows ones. Each system shows only its own.
+const LINUX_LAUNCHERS = ['heroic'];
+export const launcherHere = (id: string) => onLinux() === LINUX_LAUNCHERS.includes(id);
 
 // Games added by hand in UGI's page are listed under their own name
 export const launcherName = (id: string) => (id === 'manual' ? t('launcher.manual') : (LAUNCHER_NAMES[id] ?? id));

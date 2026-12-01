@@ -222,7 +222,7 @@ const ar: Strings = {
 	'review.apply': "تطبيق التغييرات",
 	'review.importing': "جارٍ الاستيراد…",
 	'launchers.empty': "اضغط «ابحث الآن» للبحث عن المشغّلات في هذا الحاسوب.",
-	'launchers.linux': "على لينكس، استيراد الألعاب من المشغّلات الأخرى غير مدعوم بعد: يمكنك حاليًا إضافة ألعابك يدويًا عبر «{add}».",
+	'launchers.linux': "على لينكس، يستورد UGI حاليًا الألعاب المثبتة عبر Heroic ‏(Epic وGOG وAmazon). يمكنك إضافة ألعاب المشغّلات الأخرى يدويًا عبر «{add}».",
 	'launchers.installed': "مثبّت",
 	'launchers.found': "عُثر عليها: {n}",
 	'launchers.foundOne': "عُثر على 1",

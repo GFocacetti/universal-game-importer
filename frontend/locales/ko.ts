@@ -222,7 +222,7 @@ const ko: Strings = {
 	'review.apply': "변경 사항 적용",
 	'review.importing': "가져오는 중…",
 	'launchers.empty': "\"지금 검색\"을 눌러 이 PC의 런처를 찾으세요.",
-	'launchers.linux': "Linux에서는 아직 다른 런처의 게임을 가져올 수 없습니다. 지금은 \"{add}\"(으)로 게임을 직접 추가할 수 있습니다.",
+	'launchers.linux': "Linux에서는 현재 UGI가 Heroic으로 설치한 게임(Epic, GOG, Amazon)을 가져옵니다. 다른 런처의 게임은 \"{add}\"(으)로 직접 추가할 수 있습니다.",
 	'launchers.installed': "설치됨",
 	'launchers.found': "{n}개 찾음",
 	'launchers.foundOne': "1개 찾음",

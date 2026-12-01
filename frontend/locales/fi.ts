@@ -222,7 +222,7 @@ const fi: Strings = {
 	'review.apply': "Ota muutokset käyttöön",
 	'review.importing': "Tuodaan…",
 	'launchers.empty': "Paina ”Hae nyt” etsiäksesi käynnistimiä tältä tietokoneelta.",
-	'launchers.linux': "Linuxissa pelien tuontia muista käynnistimistä ei vielä tueta: toistaiseksi voit lisätä pelisi käsin kohdasta ”{add}”.",
+	'launchers.linux': "Linuxissa UGI tuo toistaiseksi Heroicilla asennetut pelit (Epic, GOG ja Amazon). Muiden käynnistimien pelit voit lisätä käsin kohdasta ”{add}”.",
 	'launchers.installed': "Asennettu",
 	'launchers.found': "löydetty: {n}",
 	'launchers.foundOne': "löydetty 1",

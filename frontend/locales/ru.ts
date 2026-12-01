@@ -222,7 +222,7 @@ const ru: Strings = {
 	'review.apply': "Применить изменения",
 	'review.importing': "Импорт…",
 	'launchers.empty': "Нажмите «Искать», чтобы найти лаунчеры на этом ПК.",
-	'launchers.linux': "В Linux импорт игр из других лаунчеров пока не поддерживается: сейчас вы можете добавлять игры вручную кнопкой «{add}».",
+	'launchers.linux': "В Linux UGI пока импортирует игры, установленные через Heroic (Epic, GOG и Amazon). Игры из других лаунчеров можно добавить вручную кнопкой «{add}».",
 	'launchers.installed': "Установлен",
 	'launchers.found': "найдено: {n}",
 	'launchers.foundOne': "найдена 1",

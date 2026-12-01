@@ -15,7 +15,7 @@ import { windowsDialog } from 'backend';
 import Onboarding from 'Onboarding';
 import { takePendingReview } from 'pending';
 import UninstallSection from 'UninstallSection';
-import { openUrl } from 'steamApps';
+import { launcherHere, openUrl } from 'steamApps';
 import { bigPicture, gamepadDocument } from 'location';
 import { watchGamepad } from 'gamepad';
 import { backdrop } from 'backdrop';
@@ -183,9 +183,9 @@ export default function UgiPage() {
 
 	const theme = state?.settings.theme ?? 'steam';
 	const gameCount = state ? Object.keys(state.imported).length : 0;
-	const launcherInfo = state?.last_launchers?.length
-		? `${state.last_launchers.filter((l) => l.enabled !== false && l.installed !== false).length}/${state.last_launchers.length}`
-		: '';
+	// This system's launchers only (a backup from the other system may have brought its list)
+	const here = (state?.last_launchers ?? []).filter((l) => launcherHere(l.id));
+	const launcherInfo = here.length ? `${here.filter((l) => l.enabled !== false && l.installed !== false).length}/${here.length}` : '';
 
 	const page = (
 		<div className="ugi-root" dir={textDir()} style={{ ...(themeStyle(theme) as React.CSSProperties), ...(bigPicture() ? BIG_PICTURE_BARS : {}) }}>

@@ -222,7 +222,7 @@ const ptBR: Strings = {
 	'review.apply': "Aplicar mudanças",
 	'review.importing': "Importando…",
 	'launchers.empty': "Clique em \"Procurar agora\" para procurar launchers neste PC.",
-	'launchers.linux': "No Linux, a importação de jogos de outros launchers ainda não é suportada: por enquanto você pode adicionar seus jogos manualmente com \"{add}\".",
+	'launchers.linux': "No Linux, por enquanto o UGI importa os jogos instalados com o Heroic (Epic, GOG e Amazon). Jogos de outros launchers podem ser adicionados manualmente com \"{add}\".",
 	'launchers.installed': "Instalado",
 	'launchers.found': "{n} encontrados",
 	'launchers.foundOne': "1 encontrado",

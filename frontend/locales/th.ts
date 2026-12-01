@@ -222,7 +222,7 @@ const th: Strings = {
 	'review.apply': "ใช้การเปลี่ยนแปลง",
 	'review.importing': "กำลังนำเข้า…",
 	'launchers.empty': "กด \"ค้นหาตอนนี้\" เพื่อหาตัวเปิดเกมในพีซีเครื่องนี้",
-	'launchers.linux': "บน Linux ยังไม่รองรับการนำเข้าเกมจากตัวเปิดเกมอื่น: ตอนนี้คุณเพิ่มเกมเองได้ด้วย \"{add}\"",
+	'launchers.linux': "บน Linux ตอนนี้ UGI นำเข้าเกมที่ติดตั้งด้วย Heroic (Epic, GOG และ Amazon) เกมจากตัวเปิดเกมอื่นเพิ่มเองได้ด้วย \"{add}\"",
 	'launchers.installed': "ติดตั้งแล้ว",
 	'launchers.found': "พบ {n}",
 	'launchers.foundOne': "พบ 1",

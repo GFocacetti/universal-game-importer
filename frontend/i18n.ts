@@ -253,7 +253,7 @@ const en = {
 	'review.apply': "Apply changes",
 	'review.importing': "Importing…",
 	'launchers.empty': "Press \"Scan now\" to look for launchers on this PC.",
-	'launchers.linux': "On Linux, importing games from other launchers isn't supported yet: for now you can add your games by hand with \"{add}\".",
+	'launchers.linux': "On Linux, UGI imports for now the games installed with Heroic (Epic, GOG and Amazon). Games from other launchers can be added by hand with \"{add}\".",
 	'launchers.installed': "Installed",
 	'launchers.found': "{n} found",
 	'launchers.foundOne': "1 found",

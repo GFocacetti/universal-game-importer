@@ -1,6 +1,7 @@
 // Achievements on the library page of imported games, in the column beside the player, as Steam
 // shows them: count and bar, its rosette for a perfect game, the latest unlocked; the full
 // list opens in a window
+import { epicFolder } from 'platform';
 import { callable, toaster } from '@steambrew/client';
 import React, { useEffect, useRef, useState } from 'react';
 import { Img } from 'Img';
@@ -42,7 +43,7 @@ const SOURCE_TEXT = { gog: 'ach.sourceGog', xbox: 'ach.sourceXbox', epic: 'ach.s
 async function extra(state: UgiState, id: string): Promise<Record<string, string>> {
 	const [launcher, gameId = ''] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
 	if (launcher === 'xbox' && state.settings.xbl_key) return { title: await xboxTitleId(gameId), key: state.settings.xbl_key };
-	if (launcher === 'epic') return { sandbox: await epicSandbox(gameId, state.settings.launchers?.epic?.path ?? '') };
+	if (launcher === 'epic') return { sandbox: await epicSandbox(gameId, epicFolder(state.settings.launchers)) };
 	return {};
 }
 

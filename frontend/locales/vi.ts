@@ -222,7 +222,7 @@ const vi: Strings = {
 	'review.apply': "Áp dụng thay đổi",
 	'review.importing': "Đang nhập…",
 	'launchers.empty': "Nhấn \"Tìm ngay\" để tìm trình khởi chạy trên máy này.",
-	'launchers.linux': "Trên Linux, việc nhập trò chơi từ các trình khởi chạy khác chưa được hỗ trợ: hiện bạn có thể tự thêm trò chơi bằng \"{add}\".",
+	'launchers.linux': "Trên Linux, hiện UGI nhập các trò chơi được cài bằng Heroic (Epic, GOG và Amazon). Trò chơi từ các trình khởi chạy khác có thể tự thêm bằng \"{add}\".",
 	'launchers.installed': "Đã cài",
 	'launchers.found': "Tìm thấy {n}",
 	'launchers.foundOne': "Tìm thấy 1",

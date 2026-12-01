@@ -76,6 +76,8 @@ end
 function ugi_epic_namespace(a_app_name, b_dir)
     local app_name = tostring(a_app_name or "")
     local dir = tostring(b_dir or "")
+    -- Linux: Epic games come through Heroic (b_dir: Heroic's own folder, when set)
+    if require("platform").linux then return require("launchers.heroic").epic_namespace(app_name, dir) end
     if dir == "" then dir = fs.join(epic_data(), "Manifests") end
     for _, entry in ipairs(fs.exists(dir) and fs.list(dir) or {}) do
         if entry.is_file and entry.path:lower():match("%.item$") then

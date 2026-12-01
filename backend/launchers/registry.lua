@@ -14,6 +14,8 @@ local M = {
         require("launchers.ubisoft"),
         require("launchers.itch"),
         require("launchers.riot"),
+        -- Linux
+        require("launchers.heroic"),
     },
 }
 

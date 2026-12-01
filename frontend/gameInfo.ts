@@ -1,3 +1,4 @@
+import { epicFolder } from 'platform';
 import { callable } from '@steambrew/client';
 import { unquote } from 'backend';
 import { simplifyName } from 'steamApps';
@@ -500,7 +501,7 @@ const BATTLENET_PRODUCTS: Record<string, string> = {
 async function launcherStore(state: UgiState, launcher: string, id: string): Promise<StoreLink | null> {
 	switch (launcher) {
 		case 'epic': {
-			const slug = await epicSlug(id, state.settings.launchers?.epic?.path ?? '');
+			const slug = await epicSlug(id, epicFolder(state.settings.launchers));
 			return slug ? { name: 'Epic Games Store', url: `https://store.epicgames.com/p/${slug}` } : null;
 		}
 		case 'gog': {
@@ -535,7 +536,7 @@ async function lookup(state: UgiState, key: string, name: string, locale: string
 				: null
 		: (await fromSteam(name, locale)) ??
 		(launcher === 'gog' ? await fromGog(id, locale) : null) ??
-		(launcher === 'epic' ? await fromEpic(id, state.settings.launchers?.epic?.path ?? '', locale) : null) ??
+		(launcher === 'epic' ? await fromEpic(id, epicFolder(state.settings.launchers), locale) : null) ??
 		(launcher === 'xbox' ? await fromMicrosoft(id, locale) : null) ??
 		(state.settings.rawg_key ? await fromRawg(name, state.settings.rawg_key, locale) : null);
 	if (!info) return null;

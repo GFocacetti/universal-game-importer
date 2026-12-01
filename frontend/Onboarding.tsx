@@ -5,11 +5,13 @@ import { GuideSteps } from 'Guide';
 import { t } from 'i18n';
 import ReviewDialog from 'ReviewDialog';
 import { runScan, ScanOutcome } from 'scanner';
-import { LAUNCHER_NAMES } from 'steamApps';
+import { LAUNCHER_NAMES, launcherHere } from 'steamApps';
 import { onLinux } from 'platform';
 
 type Step = 'welcome' | 'key' | 'keyWarning' | 'rawg' | 'xbl' | 'epic' | 'collections' | 'shelves' | 'scan' | 'review' | 'done' | 'restored';
-const DOTS: Step[] = ['welcome', 'key', 'rawg', 'xbl', 'epic', 'collections', 'scan', 'done'];
+// Linux: no Xbox app, so no OpenXBL step
+const DOTS: Step[] = ['welcome', 'key', 'rawg', 'xbl', 'epic', 'collections', 'scan', 'done'].filter((s) => !(onLinux() && s === 'xbl')) as Step[];
+const afterRawg = (): Step => (onLinux() ? 'epic' : 'xbl');
 
 export default function Onboarding({ onClose }: { onClose: () => void }) {
 	const [step, setStep] = useState<Step>('welcome');
@@ -127,7 +129,7 @@ export default function Onboarding({ onClose }: { onClose: () => void }) {
 					<>
 						<h2>{t('ob.welcome')}</h2>
 						<p>{t('ob.welcomeText')}</p>
-						<p>{t('ob.supported')} {Object.values(LAUNCHER_NAMES).map((n) => <span key={n} className="ugi-tag">{n}</span>)}</p>
+						<p>{t('ob.supported')} {Object.entries(LAUNCHER_NAMES).filter(([id]) => launcherHere(id)).map(([, n]) => <span key={n} className="ugi-tag">{n}</span>)}</p>
 						<p>{t('ob.minute')}</p>
 						<div className="ugi-foot"><button className="ugi-btn primary" disabled={!!restoring} onClick={() => setStep('key')}>{t('ob.start')}</button></div>
 						<div className="ugi-card" style={{ marginTop: 18 }}>
@@ -194,10 +196,10 @@ export default function Onboarding({ onClose }: { onClose: () => void }) {
 						<GuideSteps id="rawg" />
 						<div className="ugi-field"><input value={rawgKey} placeholder={t('apikey.placeholder')} onChange={(e) => setRawgKey(e.target.value)} /></div>
 						<div className="ugi-foot">
-							<button className="ugi-link" onClick={() => setStep('xbl')}>{t('ob.skip')}</button>
+							<button className="ugi-link" onClick={() => setStep(afterRawg())}>{t('ob.skip')}</button>
 							<span className="ugi-sp" />
 							<button className="ugi-btn secondary" onClick={() => setStep('key')}>{t('ob.back')}</button>
-							<button className="ugi-btn primary" onClick={() => setStep('xbl')}>{t('ob.next')}</button>
+							<button className="ugi-btn primary" onClick={() => setStep(afterRawg())}>{t('ob.next')}</button>
 						</div>
 					</>
 				)}
@@ -237,7 +239,7 @@ export default function Onboarding({ onClose }: { onClose: () => void }) {
 						<div className="ugi-foot">
 							<button className="ugi-link" onClick={() => setStep('collections')}>{t('ob.skip')}</button>
 							<span className="ugi-sp" />
-							<button className="ugi-btn secondary" onClick={() => setStep('xbl')}>{t('ob.back')}</button>
+							<button className="ugi-btn secondary" onClick={() => setStep(onLinux() ? 'rawg' : 'xbl')}>{t('ob.back')}</button>
 							<button className="ugi-btn primary" onClick={() => setStep('collections')}>{t('ob.next')}</button>
 						</div>
 					</>
