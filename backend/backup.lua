@@ -14,6 +14,9 @@ local SUFFIXES = { "p", "", "_hero", "_logo", "_icon" }
 
 local grid_dirs = paths.grid_dirs
 
+-- The Epic account's sign-in, kept in UGI's data folder (achievements.lua)
+local EPIC_ACCOUNT = "epic_account.json"
+
 -- A PowerShell single-quoted string
 local function ps_quote(text)
     return "'" .. tostring(text):gsub("'", "''") .. "'"
@@ -156,6 +159,9 @@ function ugi_backup_export(a_state, b_appids)
         end
         local dir = staging("backup")
         utils.write_file(fs.join(dir, "state.json"), tostring(a_state))
+        -- The Epic account's sign-in (achievements), so a restore after reinstalling keeps it
+        local epic = fs.join(paths.data_dir(), EPIC_ACCOUNT)
+        if fs.exists(epic) then utils.write_file(fs.join(dir, EPIC_ACCOUNT), utils.read_file(epic) or "") end
 
         -- One pass over Steam's grid folder (it can hold thousands of files)
         local files, seen = {}, {}
@@ -418,6 +424,13 @@ function ugi_backup_restore(a_appids, b_steam)
             sources[#sources + 1] = from
             targets[#targets + 1] = to
         end
+        -- The Epic sign-in from the backup, unless an account is already signed in here (newer)
+        local epic_saved, epic_here = fs.join(dir, EPIC_ACCOUNT), fs.join(paths.data_dir(), EPIC_ACCOUNT)
+        if fs.exists(epic_saved) and not fs.exists(epic_here) then
+            utils.write_file(epic_here, utils.read_file(epic_saved) or "")
+            note("restore: Epic account sign-in put back")
+        end
+
         local count = 0
         local grids = grid_dirs()
         for _, entry in ipairs(fs.exists(fs.join(dir, "grid")) and fs.list(fs.join(dir, "grid")) or {}) do
