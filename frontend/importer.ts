@@ -131,10 +131,13 @@ export function planSync(games: Game[], launchers: LauncherStatus[], state: UgiS
 		const entry = state.imported[g.id];
 		return !!entry && shortcutExists(entry.appid);
 	};
-	// A shortcut deleted in Steam: gone from its shortcuts file (Steam's app list may keep it until a
-	// restart); nothing counts as deleted when the file couldn't be read
+	// A shortcut deleted in Steam: gone from its shortcuts file and from Steam's app list. Steam writes
+	// that file a while after a shortcut is added (games created again by a restore keep their old
+	// "added" date), so the file alone would take a live shortcut for a deleted one; a shortcut deleted
+	// by hand may stay in the app list until Steam restarts, and is noticed then. Nothing counts as
+	// deleted when the file couldn't be read.
 	const listed = new Set(shortcuts.map((x) => x.appid));
-	const deleted = (appid: number) => shortcuts.length > 0 && !listed.has(appid);
+	const deleted = (appid: number) => shortcuts.length > 0 && !listed.has(appid) && !shortcutExists(appid);
 	// Steam saves that file a moment after a shortcut is added: a game just added isn't judged by it yet
 	const recent = (e: ImportedEntry) => !!e.added && Date.now() - e.added < 10 * 60 * 1000;
 	// Shortcuts not made by UGI, each taken over by one game at most; a game added by hand in UGI's

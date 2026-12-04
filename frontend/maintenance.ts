@@ -153,7 +153,12 @@ export async function restoreBackup(backup: BackupState, step: Step): Promise<{ 
 				SteamClient.Apps.RemoveShortcut(copy.appid);
 			}
 			const appid = kept ? kept.appid : await recreateShortcut(id, entry);
-			if (!kept) games++;
+			if (!kept) {
+				games++;
+				// Just created: Steam's shortcuts file may not list it yet, and the next scan must not
+				// take it for one deleted by hand (see planSync)
+				entry.added = Date.now();
+			}
 			if (appid !== entry.appid) moved[String(entry.appid)] = appid;
 			entry.appid = appid;
 		} catch (err) {

@@ -1,7 +1,7 @@
 import { callable } from '@steambrew/client';
 import { loadState, saveState, scan, unquote } from 'backend';
 import { classify } from 'classifier';
-import { planSync, steamShortcuts, SyncPlan, unquotePath } from 'importer';
+import { planSync, steamShortcuts, SteamShortcut, SyncPlan, unquotePath } from 'importer';
 import { Game, LauncherStatus, UgiState } from 'types';
 
 export type ScanOutcome = { plan: SyncPlan; launchers: LauncherStatus[]; games: Game[] };
@@ -22,6 +22,25 @@ async function missingPrograms(state: UgiState): Promise<Set<string>> {
 	}
 }
 
+// Games added by hand follow their shortcut in Steam: when the user moves a game and points its
+// shortcut to the new place (in Steam's Properties, or after reinstalling Windows and restoring a
+// backup), UGI takes the new program, so the game isn't taken for one that was uninstalled and the
+// next backup keeps the right place. Returns whether anything changed.
+function followShortcuts(state: UgiState, shortcuts: SteamShortcut[]): boolean {
+	const byAppid = new Map(shortcuts.map((s) => [s.appid, s]));
+	let changed = false;
+	for (const entry of Object.values(state.imported)) {
+		const shortcut = byAppid.get(entry.appid);
+		if (entry.launcher !== 'manual' || entry.launch?.command || !shortcut?.exe) continue;
+		const known = entry.launch?.exe || entry.exe;
+		if (unquotePath(shortcut.exe).toLowerCase() === unquotePath(known).toLowerCase()) continue;
+		if (entry.launch?.exe) entry.launch = { ...entry.launch, exe: shortcut.exe, start_dir: shortcut.start_dir };
+		else Object.assign(entry, { exe: shortcut.exe, start_dir: shortcut.start_dir });
+		changed = true;
+	}
+	return changed;
+}
+
 export async function runScan(): Promise<ScanOutcome> {
 	const state = await loadState();
 	const enabled: Record<string, boolean> = {};
@@ -34,7 +53,9 @@ export async function runScan(): Promise<ScanOutcome> {
 	await classify(result.games, state);
 	state.last_check = new Date().toISOString();
 	state.last_launchers = result.launchers;
+	const shortcuts = await steamShortcuts();
+	followShortcuts(state, shortcuts);
 	await saveState(state);
-	return { plan: planSync(result.games, result.launchers, state, await steamShortcuts(), await missingPrograms(state)), launchers: result.launchers, games: result.games };
+	return { plan: planSync(result.games, result.launchers, state, shortcuts, await missingPrograms(state)), launchers: result.launchers, games: result.games };
 }
 
