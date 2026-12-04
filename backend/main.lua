@@ -31,6 +31,9 @@ function ugi_missing_files(a_paths)
     local fs = require("fs")
     local ok, paths = pcall(cjson.decode, a_paths or "[]")
     local missing = {}
+    -- On Windows the file functions here don't see paths with letters outside the system's code page
+    -- (è, ü, 日本...): such a program would count as gone though it's there. PowerShell checks those.
+    local wide = {}
     if ok and type(paths) == "table" then
         for _, path in ipairs(paths) do
             path = tostring(path)
@@ -40,8 +43,29 @@ function ugi_missing_files(a_paths)
             else
                 drive = path:match("^%a:\\") or path:match("^\\\\[^\\]+\\[^\\]+\\")
             end
-            if drive and fs.exists(drive) and not fs.exists(path) then missing[#missing + 1] = path end
+            if not platform.linux and path:find("[\128-\255]") then
+                wide[#wide + 1] = path
+            elseif drive and fs.exists(drive) and not fs.exists(path) then
+                missing[#missing + 1] = path
+            end
         end
+    end
+    if #wide > 0 then
+        local utils = require("utils")
+        local common = require("launchers.common")
+        local list = fs.join(require("paths").data_dir(), "missing_paths.json")
+        utils.write_file(list, cjson.encode(wide))
+        local ok_ps, gone = pcall(common.run_powershell_json, "missing", [[
+$paths = Get-Content -LiteralPath ']] .. list:gsub("'", "''") .. [[' -Raw -Encoding UTF8 | ConvertFrom-Json
+$out = @(foreach ($p in $paths) {
+  $root = [IO.Path]::GetPathRoot($p)
+  if ($root -and (Test-Path -LiteralPath $root) -and -not (Test-Path -LiteralPath $p)) { $p }
+})
+ConvertTo-Json -InputObject $out -Compress
+]])
+        -- If the check can't run, nothing counts as gone
+        for _, path in ipairs(ok_ps and type(gone) == "table" and gone or {}) do missing[#missing + 1] = tostring(path) end
+        if fs.exists(list) then fs.remove(list) end
     end
     return #missing > 0 and cjson.encode(missing) or "[]"
 end
