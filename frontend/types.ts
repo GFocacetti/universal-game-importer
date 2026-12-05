@@ -102,6 +102,8 @@ export type UgiState = {
 	// last drawn on each game's covers (appid -> frames.ts frameSig)
 	collection_frames?: Record<string, { frame: FrameChoice; applied: number }>;
 	framed?: Record<string, string>;
+	// Steam collections hidden on this PC, as last worked out (hiddenCollections.ts): hidden at once at startup
+	hidden_collections?: string[];
 };
 
 export type UgiSettings = {
@@ -131,6 +133,9 @@ export type UgiSettings = {
 	grid_zoom_bp?: number;
 	// Per launcher: turned off, or a custom folder
 	launchers?: Record<string, { enabled?: boolean; path?: string; frame?: FrameChoice }>;
+	// Steam collections shown (true) or hidden (false) on this PC by the user's choice; the others follow
+	// hiddenCollections.ts's default
+	collections_here?: Record<string, boolean>;
 	// Gallery filters per image type ("0".. "4")
 	filters?: Record<string, { style?: string; dimension?: string; webp?: boolean; nsfw?: string; humor?: string }>;
 };

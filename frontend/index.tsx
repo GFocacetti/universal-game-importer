@@ -11,6 +11,7 @@ import { startGameInfo } from 'GameInfoSection';
 import { prefetchInfo } from 'gameInfo';
 import { prefetchAchievements, watchAchievements } from 'Achievements';
 import { nameSteamCopies } from 'steamCopies';
+import { installHiddenCollections } from 'hiddenCollections';
 
 declare global {
 	interface Window {
@@ -61,6 +62,8 @@ async function onStartup() {
 	const doc = await waitForMainDocument();
 	const state = await loadStateWhenReady();
 	setLanguage(state.settings.language);
+	// The collections hidden on this PC, as worked out last time (worked out again once Steam has settled)
+	installHiddenCollections(state.hidden_collections);
 	if (!state.onboarded && doc) {
 		// Steam replaces its first window a few seconds after startup: wait for the final one,
 		// then open the UGI page, where the setup is shown

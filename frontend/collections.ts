@@ -1,11 +1,15 @@
 import { UgiState } from 'types';
 import { launcherName } from 'steamApps';
+import { allCollections, allShowcases, launcherCollectionNames, refreshHiddenCollections } from 'hiddenCollections';
 
 // Steam client stores (globals in Steam's UI context)
 type SteamCollection = {
 	id: string;
 	displayName: string;
 	allApps: { appid: number }[];
+	bIsDynamic?: boolean;
+	// Every app put in it, also the ones Steam doesn't know on this PC (another computer's shortcuts)
+	m_setAddedManually?: Iterable<number>;
 	AsEditableCollection(): { AddApps(apps: unknown[]): void; RemoveApps(apps: unknown[]): void };
 	Save(): Promise<void>;
 	Delete(): Promise<void>;
@@ -22,7 +26,8 @@ declare const showcaseStore: {
 };
 declare const appStore: { GetAppOverviewByAppID(appid: number): unknown };
 
-const shelfExists = (id: number) => showcaseStore.showcases.some((s) => s.nShowcaseId === id);
+// Hidden shelves count too (hiddenCollections.ts)
+const shelfExists = (id: number) => allShowcases().some((s) => s.nShowcaseId === id);
 
 // A shortcut just added may take a moment to show up in Steam's app list
 async function overviewOf(appid: number) {
@@ -32,6 +37,35 @@ async function overviewOf(appid: number) {
 		await new Promise((r) => setTimeout(r, 250));
 	}
 	return null;
+}
+
+// The other static collections named like a launcher's (its name in any of UGI's languages)
+function namedLike(launcher: string, exceptId?: string): SteamCollection[] {
+	const names = new Set(launcherCollectionNames(launcher));
+	return allCollections()
+		.filter((c) => c.id !== exceptId && names.has(c.displayName))
+		.map((c) => collectionStore.GetCollection(c.id))
+		.filter((c): c is SteamCollection => !!c && !c.bIsDynamic);
+}
+
+// Collections sync with the Steam account, so UGI on another computer (or after its settings were
+// lost) may have made its own copy of a launcher's collection. The copies holding only shortcuts are
+// merged into the one kept: the games known here move over, then the copy is deleted (UGI on the
+// other computer finds the kept one by its name and puts its own games back in it). A copy with
+// Steam games in it was made by the user and stays.
+async function mergeCopies(launcher: string, kept: SteamCollection): Promise<void> {
+	for (const copy of namedLike(launcher, kept.id)) {
+		const ids = [...(copy.m_setAddedManually ?? copy.allApps.map((a) => a.appid))];
+		if (ids.some((id) => id < 0x80000000)) continue;
+		const present = new Set(kept.allApps.map((a) => a.appid));
+		const toAdd = ids.filter((id) => !present.has(id)).map((id) => appStore.GetAppOverviewByAppID(id)).filter(Boolean);
+		if (toAdd.length) {
+			kept.AsEditableCollection().AddApps(toAdd);
+			await kept.Save();
+		}
+		for (const shelf of allShowcases()) if (shelf.strCollectionId === copy.id) showcaseStore.DeleteShowcase(shelf.nShowcaseId);
+		await copy.Delete();
+	}
 }
 
 // Keeps one collection (and optionally one Home shelf) per launcher in line with the imported games.
@@ -55,11 +89,21 @@ export async function syncCollections(state: UgiState): Promise<void> {
 			delete info.collection_id;
 			delete info.shelf_id;
 		}
+		// Made by UGI on another computer, or before its settings were lost: used again, not copied
+		if (!collection) {
+			collection = namedLike(launcher)[0];
+			if (collection) {
+				info.collection_id = collection.id;
+				delete info.shelf_id;
+			}
+		}
 		if (!collection) {
 			collection = collectionStore.NewUnsavedCollection(launcherName(launcher), undefined, []);
 			await collection.Save();
 			info.collection_id = collection.id;
 		}
+
+		await mergeCopies(launcher, collection);
 
 		const wanted = new Set(appids);
 		const present = new Set(collection.allApps.map((a) => a.appid));
@@ -78,17 +122,20 @@ export async function syncCollections(state: UgiState): Promise<void> {
 		if (!state.settings.shelves || info.off_shelf) continue;
 		// Deleted in Steam: create it again
 		if (info.shelf_id !== undefined && !shelfExists(info.shelf_id)) delete info.shelf_id;
+		// A shelf of the collection already there (made on another computer) is kept
+		if (info.shelf_id === undefined) info.shelf_id = allShowcases().find((s) => s.strCollectionId === collection!.id)?.nShowcaseId;
 		if (info.shelf_id === undefined) {
-			if (showcaseStore.showcases.length >= showcaseStore.maxShowcases) {
+			if (allShowcases().length >= showcaseStore.maxShowcases) {
 				console.warn('[UGI] shelf limit reached, no shelf for', launcher);
 				continue;
 			}
 			showcaseStore.AddNewShowcase(collection.id);
-			const shelf = showcaseStore.showcases.find((s) => s.strCollectionId === collection!.id);
+			const shelf = allShowcases().find((s) => s.strCollectionId === collection!.id);
 			if (shelf) info.shelf_id = shelf.nShowcaseId;
 		}
 	}
 
+	refreshHiddenCollections(state);
 	if (!state.settings.collections) return;
 	for (const [launcher, info] of Object.entries(state.collections)) {
 		if (byLauncher[launcher]?.length) continue;

@@ -11,6 +11,7 @@ import { libraryVisible, waitForLibrary } from 'location';
 import { runScan } from 'scanner';
 import { launcherName } from 'steamApps';
 import { checkCollectionFrames } from 'frames';
+import { refreshHiddenCollections } from 'hiddenCollections';
 
 const INTERVAL_MS = { daily: 864e5, weekly: 7 * 864e5, monthly: 30 * 864e5 } as const;
 // Wait a little after Steam starts, so the check doesn't slow down loading
@@ -60,10 +61,12 @@ export async function startPeriodicCheck() {
 	// removing it). Not earlier: reading Steam's collections while it is still loading breaks its library.
 	try {
 		const current = await loadState();
+		let synced = false;
 		if (current.onboarded && current.settings.collections) {
 			await syncCollections(current);
-			await saveState(current);
+			synced = true;
 		}
+		if (refreshHiddenCollections(current) || synced) await saveState(current);
 	} catch (err) {
 		console.error('[UGI] collection sync failed', err);
 	}

@@ -12,11 +12,12 @@ import { reframeAll } from 'frames';
 import { FrameChoice } from 'types';
 import { EPIC_LOGIN } from 'Guide';
 import { onLinux } from 'platform';
+import { allCollections } from 'hiddenCollections';
 
 declare const appStore: { GetAppOverviewByAppID(appid: number): { display_name?: string } | undefined };
 declare const collectionStore: {
 	allAppsCollection: { allApps: { appid: number }[] };
-	userCollections: { id: string; displayName: string; allApps: { appid: number }[] }[];
+	GetCollection(id: string): { allApps: { appid: number }[] } | undefined;
 };
 
 function Toggle({ on, onChange, disabled }: { on: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
@@ -175,7 +176,7 @@ export function ImagesSection({ state, onChanged }: { state: UgiState; onChanged
 	const appids = (): number[] => {
 		if (scope === 'imported') return Object.values(state.imported).map((e) => e.appid);
 		const apps = scope.startsWith('coll:')
-			? collectionStore.userCollections.find((c) => c.id === scope.slice(5))?.allApps ?? []
+			? collectionStore.GetCollection(scope.slice(5))?.allApps ?? []
 			: collectionStore.allAppsCollection.allApps;
 		return apps.map((a) => a.appid).filter((appid) => isGameOrShortcut(appid));
 	};
@@ -229,7 +230,7 @@ export function ImagesSection({ state, onChanged }: { state: UgiState; onChanged
 				<select className="ugi-select" value={scope} disabled={!!flag} onChange={(e) => setScope(e.target.value)}>
 					<option value="all">{t('images.scopeAll')}</option>
 					<option value="imported">{t('images.scopeImported')}</option>
-					{collectionStore.userCollections.map((c) => <option key={c.id} value={`coll:${c.id}`}>{t('images.scopeCollection', { name: c.displayName })}</option>)}
+					{allCollections().map((c) => <option key={c.id} value={`coll:${c.id}`}>{t('images.scopeCollection', { name: c.displayName })}</option>)}
 				</select>
 			</div>
 			{backup && (

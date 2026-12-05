@@ -1,13 +1,14 @@
 // The Collections section: a cover frame for every game of a Steam collection (a console's, for
-// example). The launchers' collections are left out: their frame is set in the Launchers section.
+// example), and whether it shows on this PC (hiddenCollections.ts). This PC's launcher collections
+// are left out: their frame is set in the Launchers section.
 import React, { useState } from 'react';
 import { t } from 'i18n';
 import { FrameWindow, frameLabel } from 'FrameWindow';
 import { collectionGames, FRAME_SOURCES, saveCollectionFrame } from 'frames';
 import { LAUNCHER_NAMES } from 'steamApps';
 import { UgiState } from 'types';
-
-declare const collectionStore: { userCollections?: Iterable<{ id: string; displayName: string }> };
+import { loadState, saveState } from 'backend';
+import { allCollections, isHiddenHere, setCollectionShown } from 'hiddenCollections';
 
 // Steam's own lists that aren't collections the user made (uncategorized games, soundtracks...)
 const isSystem = (id: string) => id === 'uncategorized' || id.startsWith('type-');
@@ -20,7 +21,7 @@ function steamCollections(state: UgiState): { id: string; name: string }[] {
 			.filter(Boolean),
 	);
 	try {
-		return [...(collectionStore.userCollections ?? [])]
+		return allCollections()
 			.filter((c) => !isSystem(c.id) && !launchers.has(c.id))
 			.map((c) => ({ id: c.id, name: c.displayName }))
 			.sort((a, b) => a.name.localeCompare(b.name));
@@ -52,6 +53,12 @@ function guessSource(name: string): string {
 export function CollectionsSection({ state, onChanged }: { state: UgiState; onChanged: () => void }) {
 	const [framing, setFraming] = useState<{ id: string; name: string } | null>(null);
 	const list = steamCollections(state);
+	const showHere = async (id: string, shown: boolean) => {
+		const s = await loadState();
+		setCollectionShown(s, id, shown);
+		await saveState(s);
+		onChanged();
+	};
 
 	return (
 		<>
@@ -63,12 +70,17 @@ export function CollectionsSection({ state, onChanged }: { state: UgiState; onCh
 				{list.map((c) => {
 					const n = collectionGames(c.id).length;
 					const frame = state.collection_frames?.[c.id]?.frame;
+					const shown = !isHiddenHere(state, { id: c.id, displayName: c.name });
 					return (
-						<div key={c.id} className="ugi-card ugi-lrow">
+						<div key={c.id} className={`ugi-card ugi-lrow${shown ? '' : ' ugi-coll-hidden'}`}>
 							<div>
 								<h3>{c.name}</h3>
 								<div className="ugi-muted">{n === 1 ? t('collections.gamesOne') : t('collections.games', { n })}</div>
 							</div>
+							<span className={`ugi-switch${shown ? ' on' : ''}`} onClick={() => showHere(c.id, !shown)}>
+								{t('collections.showHere')}
+								<span className="ugi-tog" />
+							</span>
 							<div className="ugi-opts">
 								<button className="ugi-btn secondary ugi-frame-launcher" onClick={() => setFraming(c)}>
 									{t('frame.title')}: {frameLabel(frame ?? { kind: 'none' })}

@@ -262,6 +262,7 @@ div.ugi-launcher-warn { margin-top: 4px; font-size: 13px; }
 .ugi-im.on { outline: 2px solid var(--ugi-accent); }
 .ugi-win-pane { flex: 1; overflow: auto; padding: 16px 18px; }
 .ugi-switch.disabled { opacity: .4; cursor: default; }
+.ugi-coll-hidden h3, .ugi-coll-hidden .ugi-muted { opacity: .55; }
 .ugi-onboarding { position: relative; min-height: 440px; display: flex; flex-direction: column; }
 .ugi-ob-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .ugi-guide { padding-inline-start: 22px; }

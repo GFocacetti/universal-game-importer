@@ -72,6 +72,9 @@ export async function loadState(): Promise<UgiState> {
 			filters: asRecord(settings.filters),
 			check_interval: (['off', 'daily', 'weekly', 'monthly'] as const).includes(settings.check_interval as any) ? settings.check_interval : 'weekly',
 			launchers: asRecord(settings.launchers),
+			collections_here: asRecord(settings.collections_here),
+			grid_zoom_pc: typeof settings.grid_zoom_pc === 'number' ? settings.grid_zoom_pc : undefined,
+			grid_zoom_bp: typeof settings.grid_zoom_bp === 'number' ? settings.grid_zoom_bp : undefined,
 		},
 		collections: asRecord(state.collections),
 		sgdb_ids: asRecord(state.sgdb_ids),
@@ -79,6 +82,9 @@ export async function loadState(): Promise<UgiState> {
 		last_check: typeof state.last_check === 'string' ? state.last_check : undefined,
 		last_launchers: Array.isArray(state.last_launchers) ? state.last_launchers : [],
 		onboarded: state.onboarded === true,
+		collection_frames: asRecord(state.collection_frames),
+		framed: asRecord(state.framed),
+		hidden_collections: Array.isArray(state.hidden_collections) ? state.hidden_collections.filter((id) => typeof id === 'string') : [],
 	};
 }
 
