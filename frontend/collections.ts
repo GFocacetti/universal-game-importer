@@ -133,6 +133,11 @@ export async function syncCollections(state: UgiState): Promise<void> {
 			const shelf = allShowcases().find((s) => s.strCollectionId === collection!.id);
 			if (shelf) info.shelf_id = shelf.nShowcaseId;
 		}
+		// Shelves sync with the account too: UGI on another computer (or after its settings were lost)
+		// may have added its own shelf of the same collection. One is enough.
+		for (const shelf of allShowcases()) {
+			if (shelf.strCollectionId === collection.id && shelf.nShowcaseId !== info.shelf_id) showcaseStore.DeleteShowcase(shelf.nShowcaseId);
+		}
 	}
 
 	refreshHiddenCollections(state);
