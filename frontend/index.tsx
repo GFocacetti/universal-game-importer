@@ -12,6 +12,7 @@ import { prefetchInfo } from 'gameInfo';
 import { prefetchAchievements, watchAchievements } from 'Achievements';
 import { nameSteamCopies } from 'steamCopies';
 import { installHiddenCollections } from 'hiddenCollections';
+import { setPendingSection } from 'pending';
 
 declare global {
 	interface Window {
@@ -22,12 +23,25 @@ declare global {
 	}
 }
 
-// Millennium's plugin settings panel: just a way into the UGI page
+function openUgiSettings() {
+	setPendingSection('settings');
+	Navigation.Navigate(UGI_ROUTE);
+}
+
+// The plugin's settings panel (Configure / the gear in the plugin list): UGI's settings live in the UGI page, so
+// it goes straight there. A window holding the panel (Redline's options window) is closed with its own ×; a side
+// panel (Millennium) has none and stays. The text and button remain in case navigating doesn't happen.
 function PluginPanel() {
+	const ref = React.useRef<HTMLDivElement>(null);
+	React.useEffect(() => {
+		openUgiSettings();
+		const close = ref.current?.closest('.ModalPosition')?.querySelector<HTMLElement>('.ModalPosition_Dismiss .closeButton');
+		close?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+	}, []);
 	return (
-		<div style={{ padding: '8px 0' }}>
+		<div ref={ref} style={{ padding: '8px 0' }}>
 			<p>{t('panel.text')}</p>
-			<DialogButton onClick={() => Navigation.Navigate(UGI_ROUTE)}>{t('panel.open')}</DialogButton>
+			<DialogButton onClick={openUgiSettings}>{t('panel.open')}</DialogButton>
 		</div>
 	);
 }
