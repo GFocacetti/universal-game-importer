@@ -545,7 +545,7 @@ function ugi_shortcuts()
                         appid = entry.appid,
                         name = entry.appname or "",
                         exe = entry.exe or "",
-                        start_dir = entry.StartDir or "",
+                        start_dir = entry.startdir or "", -- keys are read in lowercase
                         launch_options = entry.launchoptions or "",
                     }
                 end

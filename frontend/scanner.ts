@@ -1,7 +1,8 @@
 import { callable } from '@steambrew/client';
 import { loadState, saveState, scan, unquote } from 'backend';
 import { classify } from 'classifier';
-import { planSync, steamShortcuts, SteamShortcut, SyncPlan, unquotePath } from 'importer';
+import { applyEntry, planSync, steamShortcuts, SteamShortcut, SyncPlan, unquotePath } from 'importer';
+import { folderOf } from 'platform';
 import { Game, LauncherStatus, UgiState } from 'types';
 
 export type ScanOutcome = { plan: SyncPlan; launchers: LauncherStatus[]; games: Game[] };
@@ -41,6 +42,25 @@ function followShortcuts(state: UgiState, shortcuts: SteamShortcut[]): boolean {
 	return changed;
 }
 
+const emptyDir = (dir: string | undefined) => !unquotePath(dir).trim();
+
+// UGI up to 0.67.13 read every shortcut's start folder as empty, so a shortcut added in Steam and taken over
+// by UGI got an empty "Start in". Such games take the folder their shortcut has in Steam, or, when that is
+// empty too, their program's folder (what Steam sets when a game is added) is put back in Steam.
+function repairStartFolders(state: UgiState, shortcuts: SteamShortcut[]) {
+	const byAppid = new Map(shortcuts.map((s) => [s.appid, s]));
+	for (const [id, entry] of Object.entries(state.imported)) {
+		if (entry.launcher !== 'manual' || entry.launch?.command || entry.launch?.exe || entry.launch?.start_dir || !emptyDir(entry.start_dir)) continue;
+		const shortcut = byAppid.get(entry.appid);
+		const exe = unquotePath(entry.exe);
+		if (!shortcut || !exe) continue;
+		const fromSteam = !emptyDir(shortcut.start_dir);
+		entry.start_dir = fromSteam ? shortcut.start_dir : `"${folderOf(exe)}"`;
+		if (entry.manual && emptyDir(entry.manual.start_dir)) entry.manual = { ...entry.manual, start_dir: entry.start_dir };
+		if (!fromSteam) applyEntry(id, entry);
+	}
+}
+
 export async function runScan(): Promise<ScanOutcome> {
 	const state = await loadState();
 	const enabled: Record<string, boolean> = {};
@@ -55,6 +75,7 @@ export async function runScan(): Promise<ScanOutcome> {
 	state.last_launchers = result.launchers;
 	const shortcuts = await steamShortcuts();
 	followShortcuts(state, shortcuts);
+	repairStartFolders(state, shortcuts);
 	await saveState(state);
 	return { plan: planSync(result.games, result.launchers, state, shortcuts, await missingPrograms(state)), launchers: result.launchers, games: result.games };
 }
