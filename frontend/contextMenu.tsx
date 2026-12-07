@@ -2,7 +2,7 @@
 // In Big Picture, which has no LIBRARY menu, a "UGI" entry opening the UGI page comes after it.
 // On a collection's menu: "Hide on this PC" (hiddenCollections.ts).
 // Hooking technique from steam-easygrid by luthor112 (MIT), see THIRD_PARTY_NOTICES.md
-import { afterPatch, fakeRenderComponent, findInReactTree, findInTree, findModuleByExport, MenuItem, Navigation } from '@steambrew/client';
+import { afterPatch, fakeRenderComponent, findInReactTree, findInTree, findModuleByExport, findModuleExport, MenuItem, Navigation } from '@steambrew/client';
 import React from 'react';
 import { openGallery } from 'Gallery';
 import { t } from 'i18n';
@@ -76,7 +76,8 @@ function insertHideItem(items: any[], collectionId: string): void {
 }
 
 /**
- * Steam clients from 2026-11-18 on have no LibraryContextMenu module to find. The menu's item list is drawn
+ * Steam clients from 2026-11-18 on have no LibraryContextMenu module to find; with Redline the game menu's class is
+ * still found (findLibraryContextMenu), otherwise the game entries come from here too. The menu's item list is drawn
  * by a class component (props: labelId, label, children) that isn't reachable before a menu opens, so the
  * first time a menu appears (or at startup, from the top menus) it is found from its items' React fiber and
  * its props are hooked once: when the menu belongs to a game (an `overview` with an appid above it), the
@@ -202,10 +203,25 @@ function patchMenuFromOpenedMenus(apps: boolean): { unpatch: () => void } {
 	};
 }
 
-export function patchLibraryContextMenu(): { unpatch: () => void } {
+/**
+ * The class component drawing a game's menu in the library. Older clients: through the LibraryContextMenu module.
+ * Steam clients from 2026-11-18 on keep it inside their code; Redline makes such components reachable, and it is
+ * found by its own methods. Without them (other loaders) it isn't found, and the menu is hooked when it opens.
+ */
+function findLibraryContextMenu(): any {
 	const module = findModuleByExport((exp: any) => exp?.toString && exp.toString().includes('().LibraryContextMenu'));
 	const component = Object.values(module ?? {}).find((sibling: any) => sibling?.toString?.().includes('navigator:')) as any;
-	const LibraryContextMenu = component ? fakeRenderComponent(component)?.type : null;
+	const found = component ? fakeRenderComponent(component)?.type : null;
+	if (found?.prototype?.render) return found;
+	return findModuleExport((exp: any) => {
+		if (typeof exp !== 'function' || !exp.prototype?.render) return false;
+		const source = exp.toString();
+		return source.includes('m_hAppDetails') && source.includes('GetTargetApps(){') && source.includes('AddToFavorites(');
+	});
+}
+
+export function patchLibraryContextMenu(): { unpatch: () => void } {
+	const LibraryContextMenu = findLibraryContextMenu();
 	if (!LibraryContextMenu?.prototype?.render) return patchMenuFromOpenedMenus(true);
 	const collections = patchMenuFromOpenedMenus(false);
 

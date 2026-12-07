@@ -11,7 +11,8 @@ export const UGI_ROUTE = '/ugi';
 function inject(popup: any) {
 	const doc: Document | undefined = popup?.m_popup?.document;
 	if (!doc || doc.querySelector(`.${MARK}`)) return;
-	const items = [...doc.querySelectorAll<HTMLElement>('.MenuItem')];
+	// Steam's menu items: .MenuItem before the 2026-11-18 client, .contextMenuItem since
+	const items = [...doc.querySelectorAll<HTMLElement>('.MenuItem, .contextMenuItem')].filter((el) => !el.classList.contains(MARK));
 	const last = items[items.length - 1];
 	if (!last) return;
 	doc.querySelector('.' + LINE)?.remove();
@@ -27,7 +28,7 @@ function inject(popup: any) {
 	// Steam's line: an element of its own before Downloads, or a border on Downloads itself
 	const steamLine = last.previousElementSibling;
 	let line: HTMLElement;
-	if (steamLine && !steamLine.classList.contains('MenuItem')) {
+	if (steamLine && !steamLine.classList.contains('MenuItem') && !steamLine.classList.contains('contextMenuItem')) {
 		line = steamLine.cloneNode(true) as HTMLElement;
 	} else {
 		line = doc.createElement('div');
