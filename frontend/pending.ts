@@ -12,3 +12,16 @@ export function takePendingReview(): SyncPlan | null {
 	pending = null;
 	return plan;
 }
+
+// The section the UGI page opens on (e.g. Images, from the library background menu)
+let pendingSection: string | null = null;
+
+export function setPendingSection(section: string) {
+	pendingSection = section;
+}
+
+export function takePendingSection(): string | null {
+	const section = pendingSection;
+	pendingSection = null;
+	return section;
+}

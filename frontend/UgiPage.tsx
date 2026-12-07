@@ -13,7 +13,7 @@ import { addManualGame, SyncPlan } from 'importer';
 import { callable } from '@steambrew/client';
 import { windowsDialog } from 'backend';
 import Onboarding from 'Onboarding';
-import { takePendingReview } from 'pending';
+import { takePendingReview, takePendingSection } from 'pending';
 import UninstallSection from 'UninstallSection';
 import { launcherHere, openUrl } from 'steamApps';
 import { bigPicture, gamepadDocument } from 'location';
@@ -102,7 +102,10 @@ function AddGameDialog({ picked, onClose, onAdded }: { picked: { path: string; n
 
 export default function UgiPage() {
 	const [state, setState] = useState<UgiState | null>(null);
-	const [section, setSection] = useState<Section>('games');
+	const [section, setSection] = useState<Section>(() => {
+		const asked = takePendingSection();
+		return SECTIONS.some((s) => s.id === asked) ? (asked as Section) : 'games';
+	});
 	const [keyDialog, setKeyDialog] = useState(false);
 	const [scanning, setScanning] = useState(false);
 	const [plan, setPlan] = useState<SyncPlan | null>(null);
