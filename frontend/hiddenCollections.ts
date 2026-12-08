@@ -24,19 +24,45 @@ const admOf = (store: object): any =>
 		.map((s) => (store as any)[s])
 		.find((v) => v && v.values_);
 
+// Whether the store has what the list is made from: Steam's getter reads a map of the store (m_mapCollections,
+// collectionsFromStorage, m_mapShowcases…), which is missing until Steam has loaded it at startup
+function sourceReady(store: object, original: Function): boolean {
+	const field = /this\.(\w+)\.values\(\)/.exec(String(original))?.[1];
+	if (!field) return true;
+	try {
+		return (store as any)[field] != null;
+	} catch {
+		return false;
+	}
+}
+
 // Wraps a computed value of a store with a filter that also depends on the box
 function wrap(store: object, key: string, keep: (item: any) => boolean): ((this: unknown) => any[]) | null {
 	const computed = admOf(store)?.values_?.get(key);
 	if (!computed?.derivation) return null;
 	const original = computed.__ugiOriginal ?? (computed.__ugiOriginal = computed.derivation);
 	computed.derivation = function (this: unknown) {
+		// Not loaded yet: Steam's own list, untouched
+		if (!sourceReady(store, original)) return original.call(this);
 		box?.get();
 		const list = original.call(this);
 		return Array.isArray(list) ? list.filter(keep) : list;
 	};
-	// Read again (with the box among its dependencies) the next time it is used
-	computed.dependenciesState_ = 2;
-	computed.onBecomeStale_?.();
+	// Read again (with the box among its dependencies) the next time it is used; only once the store is
+	// loaded, or the list would be worked out before Steam has it (and Steam's getter fails)
+	const restale = () => {
+		computed.dependenciesState_ = 2;
+		computed.onBecomeStale_?.();
+	};
+	if (sourceReady(store, original)) restale();
+	else {
+		let tries = 0;
+		const timer = setInterval(() => {
+			if (sourceReady(store, original)) restale();
+			else if (++tries < 600) return;
+			clearInterval(timer);
+		}, 500);
+	}
 	return original;
 }
 
