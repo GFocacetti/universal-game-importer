@@ -71,14 +71,22 @@ ConvertTo-Json @($ns)
     return namespace
 end
 
--- Epic: the store namespace of an installed game, read from its install manifest; when Epic
--- couldn't write one, from its catalog cache
+-- Epic: the store namespace of an installed game, read from the new launcher's install list or the
+-- old one's install manifest; when Epic couldn't write one, from the old launcher's catalog cache
 function ugi_epic_namespace(a_app_name, b_dir)
     local app_name = tostring(a_app_name or "")
     local dir = tostring(b_dir or "")
     -- Linux: Epic games come through Heroic (b_dir: Heroic's own folder, when set)
     if require("platform").linux then return require("launchers.heroic").epic_namespace(app_name, dir) end
-    if dir == "" then dir = fs.join(epic_data(), "Manifests") end
+    if dir == "" then
+        -- The new launcher's install list has it
+        for _, install in ipairs(require("launchers.epic").v2_installations()) do
+            if install.artifactId == app_name and type(install.namespace) == "string" and install.namespace ~= "" then
+                return install.namespace
+            end
+        end
+        dir = fs.join(epic_data(), "Manifests")
+    end
     for _, entry in ipairs(fs.exists(dir) and fs.list(dir) or {}) do
         if entry.is_file and entry.path:lower():match("%.item$") then
             local ok, item = pcall(cjson.decode, utils.read_file(entry.path) or "")

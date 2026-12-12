@@ -1,6 +1,7 @@
--- Epic Games Store: install manifests in ProgramData. Games Epic couldn't record there (it can fail
--- to write them, and the games still work) are found by their folders: every game Epic installs has
--- a .egstore folder, and Epic's catalog cache tells which game each folder name belongs to.
+-- Epic Games Store: the new launcher's install list in the user's AppData, and the old launcher's
+-- install manifests in ProgramData (still read for who hasn't updated). Games Epic couldn't record
+-- (it can fail to write them, and the games still work) are found by their folders: every game Epic
+-- installs has a .egstore folder, and Epic's catalog cache tells which game each folder name belongs to.
 local fs = require("fs")
 local utils = require("utils")
 local cjson = require("json")
@@ -29,6 +30,67 @@ end
 local function installed_list()
     return fs.join(program_data(), "Epic", "UnrealEngineLauncher", "LauncherInstalled.dat")
 end
+
+-- The new launcher (2026) keeps its data in the user's AppData: it uninstalls the old one and its
+-- ProgramData folder goes with it
+local function v2_dir()
+    local base = utils.getenv("LOCALAPPDATA")
+    return base and fs.join(base, "com.epicgames.eglv2") or nil
+end
+
+local function v2_present()
+    local dir = v2_dir()
+    return dir ~= nil and fs.exists(fs.join(dir, "installations.jsonl"))
+end
+
+-- The new launcher's installs: a log with one JSON object per line (the first one a header), where
+-- the last line of an install replaces the earlier ones. Each: dir, namespace, itemId, artifactId
+-- (the old launcher's app name), complete.
+function M.v2_installations()
+    if not v2_present() then return {} end
+    local raw = utils.read_file(fs.join(v2_dir(), "installations.jsonl")) or ""
+    local by_id, order = {}, {}
+    for line in raw:gsub("^\239\187\191", ""):gmatch("[^\r\n]+") do
+        local ok, entry = pcall(cjson.decode, line)
+        if ok and type(entry) == "table" and type(entry.installationId) == "string" then
+            if not by_id[entry.installationId] then order[#order + 1] = entry.installationId end
+            by_id[entry.installationId] = entry
+        end
+    end
+    local list = {}
+    for _, id in ipairs(order) do
+        local e = by_id[id]
+        if type(e.dir) == "string" and e.dir ~= "" and type(e.artifactId) == "string" and e.artifactId ~= ""
+            and (e.platform == nil or e.platform == "Windows") and fs.exists(e.dir) then
+            list[#list + 1] = e
+        end
+    end
+    return list
+end
+
+-- The new launcher's folder for new games (its setting; in the user's folder unless changed)
+local function v2_install_dir()
+    if not v2_present() then return nil end
+    local raw = utils.read_file(fs.join(v2_dir(), "settings", "app-settings.json"))
+    local ok, settings = pcall(cjson.decode, ((raw or ""):gsub("^\239\187\191", "")))
+    return ok and type(settings) == "table" and type(settings.defaultInstallDir) == "string" and settings.defaultInstallDir or nil
+end
+
+-- Title and kind of the new launcher's installs from its catalog cache. PowerShell reads it: the
+-- file is big, and decoding big JSON in Lua crashes Millennium's Lua host.
+local V2_CATALOG = [==[
+$out = @{}
+try {
+  $items = (Get-Content -LiteralPath $catalogFile -Raw -Encoding UTF8 | ConvertFrom-Json).items
+  foreach ($id in $ids) {
+    $e = $items.$id
+    if (-not $e -or -not $e.item) { continue }
+    $cats = @($e.item.categories | ForEach-Object { $_.path })
+    $out[$id] = @{ title = [string]$e.item.title; game = ($cats -contains 'games'); addon = ($cats -contains 'addons'); main = [string]$e.item.mainGameItem.id }
+  }
+} catch {}
+ConvertTo-Json -Compress -InputObject @($out)
+]==]
 
 local function has_category(item, category)
     for _, c in ipairs(type(item.AppCategories) == "table" and item.AppCategories or {}) do
@@ -116,6 +178,8 @@ foreach ($d in [IO.DriveInfo]::GetDrives()) {
     $bases += @(($root + 'Epic Games'), ($root + 'EpicGames'), ($root + 'Program Files\Epic Games'), ($root + 'Program Files (x86)\Epic Games'))
   }
 }
+# The new launcher's first choice: the user's own folder
+if ($env:USERPROFILE) { $bases += @((Join-Path $env:USERPROFILE 'EpicGames'), (Join-Path $env:USERPROFILE 'Epic Games')) }
 $found = @(); $done = @{}
 foreach ($base in $bases) {
   foreach ($dir in (Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue)) {
@@ -191,8 +255,24 @@ local function folder_games(bases, skip, listed)
     return result
 end
 
+local function v2_catalog(ids)
+    if #ids == 0 then return {} end
+    local id_list = {}
+    for _, id in ipairs(ids) do id_list[#id_list + 1] = ps_text(id) end
+    local script = "$ids = @(" .. table.concat(id_list, ", ") .. ")\n$catalogFile = "
+        .. ps_text(fs.join(v2_dir(), "cache", "prod", "catalog-cache.json")) .. "\n" .. V2_CATALOG
+    local ok, result = pcall(common.run_powershell_json, "epic_v2_catalog", script)
+    if not ok or type(result) ~= "table" then
+        logger:error("epic: new launcher catalog not read: " .. tostring(result))
+        return {}
+    end
+    -- One map, in a list: run_powershell_json turns a lone object into a list anyway
+    return type(result[1]) == "table" and result[1] or {}
+end
+
 function M.is_installed(custom)
-    return fs.exists(custom or manifests_dir()) or (not custom and (fs.exists(installed_list()) or fs.exists(epic_data())))
+    return fs.exists(custom or manifests_dir())
+        or (not custom and (fs.exists(installed_list()) or fs.exists(epic_data()) or v2_present()))
 end
 
 -- custom: another manifests folder. Second result: { unreadable = n } when some manifests couldn't be read
@@ -246,7 +326,41 @@ function M.discover(custom)
         end
     end
 
-    if fs.exists(epic_data()) then
+    -- The new launcher's installs. One its catalog cache doesn't know is named by the folder scan
+    -- (from its program), so its folder isn't marked as known.
+    if not custom then
+        local installs = M.v2_installations()
+        local ids, installed_items = {}, {}
+        for _, e in ipairs(installs) do
+            if type(e.itemId) == "string" then
+                ids[#ids + 1] = e.itemId
+                installed_items[e.itemId] = true
+            end
+        end
+        local catalog = v2_catalog(ids)
+        for _, e in ipairs(installs) do
+            local folder = folder_key(e.dir)
+            local info = type(e.itemId) == "string" and catalog[e.itemId] or nil
+            info = type(info) == "table" and info or nil
+            local dlc = info ~= nil and (info.addon == true
+                or (type(info.main) == "string" and info.main ~= "" and info.main ~= e.itemId and installed_items[info.main] == true))
+            bases[#bases + 1] = parent_of(e.dir)
+            if dlc or e.complete == false or seen[e.artifactId] or folders[folder] then
+                seen[e.artifactId] = true
+                folders[folder] = true
+            elseif info and type(info.title) == "string" and info.title ~= "" then
+                games[#games + 1] = epic_game(e.artifactId, info.title, info.game and "game" or "app", e.dir)
+                seen[e.artifactId] = true
+                folders[folder] = true
+            else
+                listed[folder] = e.artifactId
+            end
+        end
+        local default_dir = v2_install_dir()
+        if default_dir then bases[#bases + 1] = default_dir end
+    end
+
+    if fs.exists(epic_data()) or v2_present() then
         for _, g in ipairs(folder_games(bases, folders, listed)) do
             if type(g) == "table" and type(g.app) == "string" and g.app ~= "" and not seen[g.app] then
                 seen[g.app] = true
