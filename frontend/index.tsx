@@ -10,6 +10,7 @@ import { startPeriodicCheck } from 'checker';
 import { startGameInfo } from 'GameInfoSection';
 import { prefetchInfo } from 'gameInfo';
 import { prefetchAchievements, watchAchievements } from 'Achievements';
+import { watchLogoPosition } from 'logoPosition';
 import { nameSteamCopies } from 'steamCopies';
 import { installHiddenCollections } from 'hiddenCollections';
 import { setPendingSection } from 'pending';
@@ -112,6 +113,7 @@ export default definePlugin(async () => {
 		window.__ugi_game_info__ = true;
 		startGameInfo();
 		watchAchievements();
+		watchLogoPosition();
 	}
 	if (!window.__ugi_started__) {
 		window.__ugi_started__ = true;
